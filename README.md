@@ -1,17 +1,22 @@
-# Automated Threat Modeling & Risk Governance — ACME Retail Ltd (HW3)
+# ACME Retail - automated threat modelling (Security Governance HW3)
 
-## Repository Layout
-- `script/loader.py`: Validates `network.json`, builds the zone reachability matrix, and renders `output/level1_dfd.png`.
-- `script/stride.py`: Enumerates feasible STRIDE threats per DFD element (`output/stride_threats.csv`).
-- `script/mapper.py`: Maps all 22 CVEs and 2 misconfigurations across `CVE -> CWE -> CAPEC -> ATT&CK v16.1 -> Tactic -> STRIDE` and plots `output/attack_heatmap.png`.
-- `script/ag.py`: Builds the privilege-state Attack Graph (`(host, privilege)`), enumerates all simple attack paths to `G1`, `G2`, `G3`, computes MTAO/Likelihood/Impact/Risk, and renders `output/attack_graph.png`.
-- `script/mitigate.py`: Solves mitigation selection at 30% (€74,010) and 60% (€148,020) budgets using both Greedy and Exact Branch-and-Bound optimization.
-- `script/run_all.py`: End-to-end execution script regenerating all files in `output/`.
-- `test/test_pipeline.py`: Automated sanity checks for all 5 stages.
+Pipeline: `network.json` -> LOADER -> STRIDE -> MAPPER -> AG -> MITIGATE. Python 3.10+.
 
-## Execution
-```bash
-pip install networkx matplotlib pandas
-python script/run_all.py
-python test/test_pipeline.py
 ```
+pip install networkx matplotlib graphviz requests numpy     # + Graphviz binary ('dot') for PNG export
+python script/loader.py   data/network.json --out output     # validate, graph model, reachability matrix, Level-1 DFD
+python script/stride.py   data/network.json --out output     # threat_table.csv, top_threats.csv
+python script/mapper.py   --live            --out output     # CVE->CWE->CAPEC->ATT&CK (needs internet; NVD_API_KEY optional)
+python script/ag.py       data/network.json --out output     # attack graph, paths, risk, top-3 highlighted
+python script/mitigate.py data/network.json --out output     # budgeted selection (30% / 60%), before/after
+python script/sensitivity.py data/network.json --out output  # robustness to assumptions V1/V2
+python -m unittest discover -s test -v                        # sanity tests
+```
+Folders: `script/` the five tools, `data/` input + seed catalogue + hand-drawn Level-0 DFD (`dfd_level0.dot`),
+`output/` all generated artefacts, `test/` sanity tests.
+
+**Important:** `data/cve_catalog.json` is a SEED (CVSS vectors / CWE ids typed from memory). Run
+`mapper.py --live` (or pass `--capec capec_latest.xml --attack enterprise-attack.json`) to pin the real catalogue
+versions; without them MAPPER marks its output PRELIMINARY. `ag.py`/`mitigate.py` read CVSS vectors from the catalogue,
+so re-run them after a live MAPPER run if any vector changed.
+Level-0 DFD: `dot -Tpng data/dfd_level0.dot -o output/dfd_level0.png`.

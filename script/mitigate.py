@@ -1,200 +1,287 @@
-#!/usr/bin/env python3
+"""MITIGATE - apply mitigation subsets to the model, recompute risk, solve the budgeted selection.
+
+Exact method: exhaustive search over all 2^17 subsets of effective mitigations (M18 is detect-only and has
+no effect on feasibility, so it is excluded from the search space and reported separately). Each subset is
+evaluated with the exact max-risk path solver of ag.py, memoised on the surviving edge set.
+Usage: python script/mitigate.py data/network.json --out output
 """
-MITIGATE (Task 5): Apply any subset of mitigations (M01..M18) to the model, recompute risk,
-compare Greedy (DeltaRisk / Cost) vs Exact Optimization (exhaustive subset search over 2^18 = 262,144
-combinations pruned by budget) for 30% and 60% budgets, identify critical vulnerability/edge,
-and evaluate residual risk against Task 2 STRIDE threats.
-"""
-import itertools
-import os
-import pandas as pd
-import networkx as nx
-from ag import build_attack_graph, enumerate_and_score_paths
+import argparse, csv, json, os, sys, time
+sys.path.insert(0, os.path.dirname(__file__))
+from loader import load_network, build_reachability, ModelError, _flow_matches
+import ag
 
 
-def evaluate_mitigation_subset(
-    data: dict,
-    reachability_G: nx.DiGraph,
-    subset_ids: list[str],
-    intel_path: str = "data/threat_intel_snapshot.json",
-) -> dict:
-    AG, _ = build_attack_graph(data, reachability_G, intel_path=intel_path, active_mitigations=subset_ids)
-    df_paths, df_goals = enumerate_and_score_paths(data, AG, max_depth=7)
+class Mitigator:
+    def __init__(self, d, catalog, isolated_zones=()):
+        self.d, self.catalog = d, catalog
+        self.reach = build_reachability(d, isolated_zones=isolated_zones)
+        self.edges = ag.build_edges(d, catalog, self.reach)
+        self.goals = ag.goal_nodes(d)
+        self.crit = {g["id"]: next(h["criticality"] for h in d["network"]["hosts"] if h["id"] == g["host"])
+                     for g in d["goals"]}
+        self.mits = d["mitigations"]
+        self.eff = [m for m in self.mits if m["type"] != "detect_only"]
+        self.bit = {m["id"]: 1 << i for i, m in enumerate(self.eff)}
+        self.cost = {m["id"]: m["cost"] for m in self.mits}
+        self.total = d["total_mitigation_cost"]
+        rules = d["network"]["firewall_rules"]
+        self.removed_by = {m["id"]: self._effects(m, rules) for m in self.mits}
+        self._index_edges()
+        self.memo = {}
 
-    mit_lookup = {m["id"]: m for m in data["mitigations"]}
-    total_cost = sum(mit_lookup[m]["cost"] for m in subset_ids)
+    # ---- what a mitigation removes -------------------------------------------------------------
+    def _effects(self, m, rules):
+        e = {"vulns": set(), "trusts": set(), "miscs": set(), "blocked": set(), "scale": 1.0}
+        t = m["type"]
+        if t == "patch":
+            e["vulns"] = {tuple(x) for x in m["targets"]}
+        elif t == "remove_trust":
+            e["trusts"] = set(m["trusts"])
+        elif t == "fix_misconfig":
+            e["miscs"] = set(m["targets"])
+        elif t == "block_flow":
+            for fl in m["flows"]:
+                for i, r in enumerate(rules):
+                    if _flow_matches(fl, r):
+                        e["blocked"].add((i, fl[2]))
+        elif t == "scale_time":
+            e["scale"] = m["factor"]
+        return e
 
-    goal_risks = {row["goal_id"]: row["target_risk"] for _, row in df_goals.iterrows()}
-    goal_paths = {row["goal_id"]: int(row["path_count"]) for _, row in df_goals.iterrows()}
-    total_target_risk = round(sum(goal_risks.values()), 2)
-    total_paths = int(sum(goal_paths.values()))
+    def _index_edges(self):
+        """For each edge: list of bitmask groups; the edge dies when any group is fully selected."""
+        def bits(pred):
+            b = 0
+            for m in self.eff:
+                if pred(self.removed_by[m["id"]]):
+                    b |= self.bit[m["id"]]
+            return b
+        self.groups = []
+        for e in self.edges:
+            gs = []
+            for en in e.enablers:
+                if en[0] == "vuln":
+                    gs.append(bits(lambda r, en=en: (en[1], en[2]) in r["vulns"]))
+                elif en[0] == "trust":
+                    gs.append(bits(lambda r, en=en: en[1] in r["trusts"]))
+                elif en[0] == "misc":
+                    gs.append(bits(lambda r, en=en: en[1] in r["miscs"]))
+                elif en[0] == "reach":
+                    _, a, b, port = en
+                    prov = self.reach[(a, b)][port]
+                    need, ok = 0, True
+                    for q in prov:
+                        if q[0] == "rule":
+                            key = (q[1], port)
+                        elif q[0] == "relay":
+                            key = (q[2], port)
+                        else:
+                            ok = False; break
+                        bb = bits(lambda r, key=key: key in r["blocked"])
+                        if not bb:
+                            ok = False; break
+                        need |= bb
+                    gs.append(need if ok else 0)
+            self.groups.append([g for g in gs if g])
 
-    return {
-        "mitigations": sorted(subset_ids),
-        "cost": total_cost,
-        "G1_risk": goal_risks.get("G1", 0.0),
-        "G2_risk": goal_risks.get("G2", 0.0),
-        "G3_risk": goal_risks.get("G3", 0.0),
-        "total_target_risk": total_target_risk,
-        "G1_paths": goal_paths.get("G1", 0),
-        "G2_paths": goal_paths.get("G2", 0),
-        "G3_paths": goal_paths.get("G3", 0),
-        "total_paths": total_paths,
-        "df_paths": df_paths,
-        "df_goals": df_goals,
-    }
+    # ---- evaluation ----------------------------------------------------------------------------
+    def dead_mask(self, S):
+        dm = 0
+        for i, gs in enumerate(self.groups):
+            for g in gs:
+                if g & ~S == 0:
+                    dm |= 1 << i
+                    break
+        return dm
 
+    def mask_of(self, ids):
+        s = 0
+        for i in ids:
+            s |= self.bit.get(i, 0)
+        return s
 
-def solve_greedy(data: dict, reachability_G: nx.DiGraph, budget: float, intel_path: str) -> dict:
-    """Iterative Greedy Heuristic: at each step pick affordable mitigation maximizing (Delta Total Target Risk / Cost)."""
-    selected = []
-    remaining_budget = budget
-    all_mits = data["mitigations"]
+    def scale_of(self, S):
+        sc = 1.0
+        for m in self.eff:
+            if S & self.bit[m["id"]]:
+                sc *= self.removed_by[m["id"]]["scale"]
+        return sc
 
-    current = evaluate_mitigation_subset(data, reachability_G, selected, intel_path)
+    def evaluate(self, S, detail=False):
+        dm, sc = self.dead_mask(S), self.scale_of(S)
+        key = (dm, sc)
+        if key in self.memo and not detail:
+            return self.memo[key]
+        alive = [e for i, e in enumerate(self.edges) if not dm >> i & 1]
+        goal_risk, rows, npaths = {g: 0.0 for g in self.goals}, {}, {}
+        surf = set()
+        for s in self.d["attacker_scenarios"]:
+            sol, best = ag.solve(alive, ag.scenario_start(s), self.goals, sc)
+            surf |= {h for (h, p) in best if h != "INTERNET"}
+            for gid, r in sol.items():
+                if r is None:
+                    rows[(s["id"], gid)] = 0.0
+                    continue
+                impact = 10.0 * self.crit[gid] / 5.0
+                like, mtao, risk = ag.path_metrics(r[1], impact, sc)
+                rows[(s["id"], gid)] = risk
+                goal_risk[gid] = max(goal_risk[gid], risk)
+        out = (sum(goal_risk.values()), goal_risk, rows, len(surf))
+        if detail:
+            for s in self.d["attacker_scenarios"]:
+                for gid, nodes in self.goals.items():
+                    ps, _ = ag.enumerate_paths(alive, ag.scenario_start(s), nodes, max_len=8)
+                    npaths[(s["id"], gid)] = len(ps)
+            out = out + (npaths,)
+        else:
+            self.memo[key] = out
+        return out
 
-    while True:
-        best_mid = None
-        best_ratio = 0.0
-        best_eval = None
+    def cost_of(self, S):
+        return sum(self.cost[m["id"]] for m in self.eff if S & self.bit[m["id"]])
 
-        for m in all_mits:
-            mid = m["id"]
-            if mid in selected or m["cost"] > remaining_budget:
+    # ---- solvers --------------------------------------------------------------------------------
+    def exact(self, budget, table, lex=True):
+        best = None
+        for S, (c, obj, surf) in table.items():
+            key = (round(obj, 6), surf, c) if lex else (round(obj, 6), c)
+            if c <= budget and (best is None or key < best[0]):
+                best = (key, c, obj, S)
+        return best[3], best[1], best[2]
+
+    def full_table(self):
+        n = len(self.eff)
+        table = {}
+        for S in range(1 << n):
+            c = self.cost_of(S)
+            if c > 0.6 * self.total:
                 continue
-            cand_eval = evaluate_mitigation_subset(data, reachability_G, selected + [mid], intel_path)
-            delta_risk = current["total_target_risk"] - cand_eval["total_target_risk"]
-            # Tie-breaker: if target max-risk doesn't drop yet, break ties by path reduction per euro
-            delta_paths = current["total_paths"] - cand_eval["total_paths"]
-            score = (delta_risk * 1000.0 + delta_paths) / m["cost"]
-            if score > best_ratio and (delta_risk > 0 or delta_paths > 0):
-                best_ratio = score
-                best_mid = mid
-                best_eval = cand_eval
+            ev = self.evaluate(S)
+            table[S] = (c, ev[0], ev[3])
+        return table
 
-        if best_mid is None:
-            break
-        selected.append(best_mid)
-        remaining_budget -= next(m["cost"] for m in all_mits if m["id"] == best_mid)
-        current = best_eval
+    def greedy(self, budget):
+        S, spent = 0, 0
+        cur = self.evaluate(0)[0]
+        while True:
+            best = None
+            for m in self.eff:
+                b = self.bit[m["id"]]
+                if S & b or spent + m["cost"] > budget:
+                    continue
+                gain = cur - self.evaluate(S | b)[0]
+                if gain > 1e-9 and (best is None or gain / m["cost"] > best[0]):
+                    best = (gain / m["cost"], m, gain)
+            if not best:
+                break
+            S |= self.bit[best[1]["id"]]; spent += best[1]["cost"]; cur -= best[2]
+        return S, spent, cur
 
-    return current
+    def cvss_first(self, budget):
+        sc = {}
+        for m in self.eff:
+            vs = [ag.cvss31(self.catalog[c]["vector"])[0] for (_, c) in self.removed_by[m["id"]]["vulns"]]
+            sc[m["id"]] = max(vs) if vs else 0.0
+        order = sorted(self.eff, key=lambda m: -sc[m["id"]])
+        S, spent = 0, 0
+        for m in order:
+            if sc[m["id"]] > 0 and spent + m["cost"] <= budget:
+                S |= self.bit[m["id"]]; spent += m["cost"]
+        return S, spent, self.evaluate(S)[0]
 
-
-def solve_exact_branch_and_bound(data: dict, reachability_G: nx.DiGraph, budget: float, intel_path: str) -> dict:
-    """
-    Exact Global Optimization over M01..M18:
-    1. Exclude M18 (detect_only, zero impact on graph/risk) to halve search space to 2^17.
-    2. Prune all subsets exceeding budget.
-    3. Minimize (total_target_risk, total_paths, total_cost) lexicographically.
-    """
-    effective_mits = [m for m in data["mitigations"] if m["type"] != "detect_only" and m["cost"] <= budget]
-    # Pre-filter mitigations that individually have zero effect on any edge in the graph
-    baseline = evaluate_mitigation_subset(data, reachability_G, [], intel_path)
-    useful_mits = []
-    for m in effective_mits:
-        ev = evaluate_mitigation_subset(data, reachability_G, [m["id"]], intel_path)
-        if ev["total_target_risk"] < baseline["total_target_risk"] or ev["total_paths"] < baseline["total_paths"]:
-            useful_mits.append(m)
-
-    best_eval = baseline
-    best_key = (baseline["total_target_risk"], baseline["total_paths"], 0)
-
-    # Enumerate all feasible combinations of useful mitigations within budget
-    def dfs(idx: int, cur_ids: list[str], cur_cost: float):
-        nonlocal best_eval, best_key
-        if cur_ids:
-            ev = evaluate_mitigation_subset(data, reachability_G, cur_ids, intel_path)
-            key = (ev["total_target_risk"], ev["total_paths"], ev["cost"])
-            if key < best_key:
-                best_key = key
-                best_eval = ev
-            # Early stop if optimal zero-risk & zero-paths achieved
-            if best_key[0] == 0.0 and best_key[1] == 0:
-                return
-
-        for nxt in range(idx, len(useful_mits)):
-            m = useful_mits[nxt]
-            if cur_cost + m["cost"] <= budget:
-                dfs(nxt + 1, cur_ids + [m["id"]], cur_cost + m["cost"])
-
-    dfs(0, [], 0.0)
-    return best_eval
+    def names(self, S):
+        return [m["id"] for m in self.eff if S & self.bit[m["id"]]]
 
 
-def analyze_single_mitigation_impact(data: dict, reachability_G: nx.DiGraph, intel_path: str) -> pd.DataFrame:
-    """Evaluate every single mitigation M01..M18 individually to identify critical edges/vulnerabilities."""
-    base = evaluate_mitigation_subset(data, reachability_G, [], intel_path)
-    rows = []
-    for m in data["mitigations"]:
-        ev = evaluate_mitigation_subset(data, reachability_G, [m["id"]], intel_path)
-        paths_broken = base["total_paths"] - ev["total_paths"]
-        risk_drop = round(base["total_target_risk"] - ev["total_target_risk"], 2)
-        rows.append({
-            "mitigation_id": m["id"],
-            "name": m["name"],
-            "type": m["type"],
-            "cost_eur": m["cost"],
-            "paths_broken": paths_broken,
-            "pct_paths_broken": round(100.0 * paths_broken / max(1, base["total_paths"]), 2),
-            "surviving_paths": ev["total_paths"],
-            "residual_total_risk": ev["total_target_risk"],
-            "risk_reduction": risk_drop,
-            "risk_reduction_per_1k_eur": round(risk_drop / (m["cost"] / 1000.0), 3),
-        })
-    df_single = pd.DataFrame(rows).sort_values(by=["paths_broken", "risk_reduction"], ascending=[False, False])
-    return df_single
-
-
-def run_mitigate(data: dict, reachability_G: nx.DiGraph, intel_path="data/threat_intel_snapshot.json", out_dir="output"):
-    os.makedirs(out_dir, exist_ok=True)
-    total_budget_full = float(data["total_mitigation_cost"])
-    b30 = round(0.30 * total_budget_full, 2)  # 74,010 EUR
-    b60 = round(0.60 * total_budget_full, 2)  # 148,020 EUR
-
-    base = evaluate_mitigation_subset(data, reachability_G, [], intel_path)
-    g30 = solve_greedy(data, reachability_G, b30, intel_path)
-    e30 = solve_exact_branch_and_bound(data, reachability_G, b30, intel_path)
-    g60 = solve_greedy(data, reachability_G, b60, intel_path)
-    e60 = solve_exact_branch_and_bound(data, reachability_G, b60, intel_path)
-
-    comparison_rows = []
-    for label, bud, res in [
-        ("Baseline (No Mitigations)", 0.0, base),
-        ("Greedy (30% Budget)", b30, g30),
-        ("Exact Optimal (30% Budget)", b30, e30),
-        ("Greedy (60% Budget)", b60, g60),
-        ("Exact Optimal (60% Budget)", b60, e60),
-    ]:
-        comparison_rows.append({
-            "strategy": label,
-            "budget_cap_eur": bud,
-            "budget_spent_eur": res["cost"],
-            "selected_mitigations": ", ".join(res["mitigations"]) if res["mitigations"] else "None",
-            "G1_risk": res["G1_risk"],
-            "G2_risk": res["G2_risk"],
-            "G3_risk": res["G3_risk"],
-            "total_target_risk": res["total_target_risk"],
-            "G1_paths": res["G1_paths"],
-            "G2_paths": res["G2_paths"],
-            "G3_paths": res["G3_paths"],
-            "total_surviving_paths": res["total_paths"],
-        })
-
-    df_comp = pd.DataFrame(comparison_rows)
-    df_single = analyze_single_mitigation_impact(data, reachability_G, intel_path)
-
-    df_comp.to_csv(os.path.join(out_dir, "mitigation_comparison.csv"), index=False)
-    df_single.to_csv(os.path.join(out_dir, "single_mitigation_sensitivity.csv"), index=False)
-
-    print("[MITIGATE] Budget Comparison Summary:")
-    print(df_comp.to_string(index=False))
-    print("\n[MITIGATE] Top Single Mitigations by Paths Broken:")
-    print(df_single.head(8).to_string(index=False))
-    return df_comp, df_single
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("network", nargs="?", default="data/network.json")
+    ap.add_argument("--catalog", default="data/cve_catalog.json")
+    ap.add_argument("--out", default="output")
+    a = ap.parse_args()
+    os.makedirs(a.out, exist_ok=True)
+    try:
+        d = load_network(a.network)
+    except ModelError as e:
+        print("INPUT REJECTED:\n  " + "\n  ".join(e.errors), file=sys.stderr); sys.exit(2)
+    M = Mitigator(d, ag.load_catalog(a.catalog))
+    t0 = time.time()
+    table = M.full_table()
+    print(f"exhaustive search: {len(table)} feasible subsets in {time.time()-t0:.1f}s, {len(M.memo)} distinct graphs")
+    base = M.evaluate(0, detail=True)
+    out = {"baseline": {"objective": base[0], "per_goal": base[1], "compromisable_hosts": base[3],
+                        "paths": {f"{k[0]}/{k[1]}": v for k, v in base[4].items()}},
+           "budgets": {}}
+    ba_rows = []
+    for pct in (30, 60):
+        B = pct / 100 * M.total
+        runs = {"greedy": M.greedy(B), "cvss_first": M.cvss_first(B)}
+        runs["exact_min_cost"] = M.exact(B, table, lex=False)
+        runs["exact_hardened"] = M.exact(B, table, lex=True)
+        out["budgets"][pct] = {"budget": B}
+        for name, (S, c, o) in runs.items():
+            det = M.evaluate(S, detail=True)
+            out["budgets"][pct][name] = {"mitigations": M.names(S), "spent": c, "objective": round(det[0], 4),
+                                         "per_goal": {k: round(v, 4) for k, v in det[1].items()},
+                                         "compromisable_hosts": det[3],
+                                         "surviving_paths": sum(det[4].values()),
+                                         "paths": {f"{k[0]}/{k[1]}": v for k, v in det[4].items()}}
+            for g in M.goals:
+                ba_rows.append([pct, name, g, round(base[1][g], 3), round(det[1][g], 3),
+                                sum(v for k, v in base[4].items() if k[1] == g),
+                                sum(v for k, v in det[4].items() if k[1] == g), c, round(B)])
+    with open(f"{a.out}/mitigation_before_after.csv", "w", newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow(["budget_pct", "method", "goal", "risk_before", "risk_after", "paths_before", "paths_after",
+                    "spent_eur", "budget_eur"])
+        w.writerows(ba_rows)
+    # ---- criticality of single enablers (which one removal breaks most paths) ----
+    goals = M.goals
+    allp = []
+    for s in d["attacker_scenarios"]:
+        for gid, nodes in goals.items():
+            ps, _ = ag.enumerate_paths(M.edges, ag.scenario_start(s), nodes, max_len=8)
+            allp += ps
+    cnt = {}
+    for p in allp:
+        keys = set()
+        for e in p:
+            for en in e.enablers:
+                if en[0] == "reach":
+                    prov = M.reach[(en[1], en[2])][en[3]]
+                    if len(prov) == 1 and prov[0][0] == "rule":
+                        keys.add(("rule#%d" % prov[0][1], en[3]))
+                elif en[0] in ("vuln",):
+                    keys.add(("vuln", f"{en[2]}@{en[1]}"))
+                else:
+                    keys.add((en[0], en[1]))
+        for k in keys:
+            cnt[k] = cnt.get(k, 0) + 1
+    crit_rows = sorted(cnt.items(), key=lambda kv: -kv[1])
+    with open(f"{a.out}/critical_enablers.csv", "w", newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow(["type", "id", "paths_containing", "pct_of_all_paths", "total_paths"])
+        for (t, i), n in crit_rows:
+            w.writerow([t, i, n, round(100 * n / len(allp), 1), len(allp)])
+    out["critical_enablers_top10"] = [dict(type=t, id=str(i), paths=n, pct=round(100 * n / len(allp), 1))
+                                      for (t, i), n in crit_rows[:10]]
+    # ---- single-mitigation effectiveness ----
+    singles = []
+    for m in M.eff:
+        S = M.bit[m["id"]]
+        det = M.evaluate(S, detail=True)
+        singles.append(dict(id=m["id"], name=m["name"], cost=m["cost"], objective=round(det[0], 3),
+                            reduction=round(base[0] - det[0], 3),
+                            reduction_per_k_eur=round((base[0] - det[0]) / m["cost"] * 1000, 3),
+                            paths_after=sum(det[4].values()), hosts_after=det[3]))
+    out["single_mitigations"] = singles
+    out["m18_ids_note"] = "M18 (detect-only IDS, EUR 60,000) has no effect on path feasibility or risk; excluded."
+    out["all_mitigations_applied"] = {"objective": M.evaluate(M.mask_of([m['id'] for m in M.eff]), detail=True)[0]}
+    out["all_mitigations_applied"]["paths"] = sum(M.evaluate(M.mask_of([m['id'] for m in M.eff]), detail=True)[4].values())
+    out["all_mitigations_applied"]["compromisable_hosts"] = M.evaluate(M.mask_of([m['id'] for m in M.eff]), detail=True)[3]
+    json.dump(out, open(f"{a.out}/mitigation_plan.json", "w"), indent=2, default=str)
+    print(json.dumps(out, indent=1, default=str)[:6000])
 
 
 if __name__ == "__main__":
-    from loader import run_loader
-    d, rG, _ = run_loader()
-    run_mitigate(d, rG)
+    main()

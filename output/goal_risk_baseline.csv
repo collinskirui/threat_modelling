@@ -1,4 +1,0 @@
-goal_id,target,description,path_count,min_mtao_hours,impact,target_risk
-G1,H20:root,Exfiltrate customer PII,1780,8.0,100.0,56.75
-G2,H13:root,Take over the domain,14982,1.6,100.0,91.13
-G3,H21:user,Read payroll and ledger,0,,75.0,0.0

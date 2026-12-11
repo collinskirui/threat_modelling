@@ -1,0 +1,166 @@
+id,element,element_type,stride,violated_property,description,trust_boundary_crossed,basis,linked,severity
+TH001,ext-customer,external entity,S,Authenticity,"Attacker impersonates ext-customer towards H01 (HTTPS, orders): no strong authentication of the remote party is modelled",internet->dmz,exposure,F1,4.0
+TH002,ext-customer,external entity,R,Non-repudiation,ext-customer can deny having sent 'orders' to H01; no signed transaction record is modelled,internet->dmz,design,F1,2.4
+TH003,ext-partner,external entity,S,Authenticity,"Attacker impersonates ext-partner towards H05 (FTP, partner-files): no strong authentication of the remote party is modelled",internet->dmz,exposure,F8,1.0
+TH004,ext-partner,external entity,R,Non-repudiation,ext-partner can deny having sent 'partner-files' to H05; no signed transaction record is modelled,internet->dmz,design,F8,0.6
+TH005,ext-employee,external entity,S,Authenticity,"Attacker impersonates ext-employee towards H04 (HTTPS, vpn-session): no strong authentication of the remote party is modelled",internet->dmz,exposure,F9,4.0
+TH006,ext-employee,external entity,R,Non-repudiation,ext-employee can deny having sent 'vpn-session' to H04; no signed transaction record is modelled,internet->dmz,design,F9,2.4
+TH007,P:H01 web-shop,process,T,Integrity,"CVE-2021-41773 (Apache httpd 2.4.49 path traversal / RCE (CISA-ADP score)) permits modification of code, config or data on the host",internet->dmz,vuln,CVE-2021-41773,7.8
+TH008,P:H01 web-shop,process,I,Confidentiality,CVE-2021-41773 (Apache httpd 2.4.49 path traversal / RCE (CISA-ADP score)) discloses data held by the service,internet->dmz,vuln,CVE-2021-41773,7.8
+TH009,P:H01 web-shop,process,D,Availability,CVE-2021-41773 (Apache httpd 2.4.49 path traversal / RCE (CISA-ADP score)) can crash or exhaust the service,internet->dmz,vuln,CVE-2021-41773,6.3
+TH010,P:H01 web-shop,process,D,Availability,Public service can be flooded or abused for resource exhaustion,internet->dmz,exposure,,4.0
+TH011,P:H01 web-shop,process,R,Non-repudiation,Host is outside the log-forwarding scope (only server-lan hosts may send to the log server H19): actions of a compromised account cannot be attributed,internet->dmz,design,,3.2
+TH012,P:H02 dns,process,S,Authenticity,"Forged peers/responses against DNS (UDP, unauthenticated) on a public service",internet->dmz,exposure,,2.0
+TH013,P:H02 dns,process,D,Availability,Public service can be flooded or abused for resource exhaustion,internet->dmz,exposure,,2.0
+TH014,P:H03 mail-gw,process,S,Authenticity,Forged peers/responses against SMTP on a public service,internet->dmz,exposure,,3.0
+TH015,P:H03 mail-gw,process,T,Integrity,"CVE-2021-26855 (Exchange ProxyLogon SSRF) permits modification of code, config or data on the host",internet->dmz,vuln,CVE-2021-26855,5.9
+TH016,P:H03 mail-gw,process,I,Confidentiality,CVE-2021-26855 (Exchange ProxyLogon SSRF) discloses data held by the service,internet->dmz,vuln,CVE-2021-26855,5.9
+TH017,P:H03 mail-gw,process,D,Availability,CVE-2021-26855 (Exchange ProxyLogon SSRF) can crash or exhaust the service,internet->dmz,vuln,CVE-2021-26855,4.7
+TH018,P:H03 mail-gw,process,E,Authorization,CVE-2021-26855 (Exchange ProxyLogon SSRF) escalates the attacker to root/SYSTEM,internet->dmz,vuln,CVE-2021-26855,5.9
+TH019,P:H03 mail-gw,process,D,Availability,Public service can be flooded or abused for resource exhaustion,internet->dmz,exposure,,3.0
+TH020,P:H03 mail-gw,process,R,Non-repudiation,Host is outside the log-forwarding scope (only server-lan hosts may send to the log server H19): actions of a compromised account cannot be attributed,internet->dmz,design,,2.4
+TH021,P:H04 vpn-gw,process,T,Integrity,"CVE-2019-11510 (Pulse Connect Secure arbitrary file read) permits modification of code, config or data on the host",internet->dmz,vuln,CVE-2019-11510,8.0
+TH022,P:H04 vpn-gw,process,I,Confidentiality,CVE-2019-11510 (Pulse Connect Secure arbitrary file read) discloses data held by the service,internet->dmz,vuln,CVE-2019-11510,8.0
+TH023,P:H04 vpn-gw,process,D,Availability,CVE-2019-11510 (Pulse Connect Secure arbitrary file read) can crash or exhaust the service,internet->dmz,vuln,CVE-2019-11510,6.4
+TH024,P:H04 vpn-gw,process,E,Authorization,CVE-2019-11510 (Pulse Connect Secure arbitrary file read) escalates the attacker to root/SYSTEM,internet->dmz,vuln,CVE-2019-11510,8.0
+TH025,P:H04 vpn-gw,process,D,Availability,Public service can be flooded or abused for resource exhaustion,internet->dmz,exposure,,4.0
+TH026,P:H04 vpn-gw,process,R,Non-repudiation,Host is outside the log-forwarding scope (only server-lan hosts may send to the log server H19): actions of a compromised account cannot be attributed,internet->dmz,design,,3.2
+TH027,P:H05 ftp-partners,process,S,Authenticity,Forged peers/responses against FTP (cleartext) on a public service,internet->dmz,exposure,,1.0
+TH028,P:H05 ftp-partners,process,T,Integrity,"CVE-2011-2523 (vsftpd 2.3.4 backdoor) permits modification of code, config or data on the host",internet->dmz,vuln,CVE-2011-2523,2.0
+TH029,P:H05 ftp-partners,process,I,Confidentiality,CVE-2011-2523 (vsftpd 2.3.4 backdoor) discloses data held by the service,internet->dmz,vuln,CVE-2011-2523,2.0
+TH030,P:H05 ftp-partners,process,D,Availability,CVE-2011-2523 (vsftpd 2.3.4 backdoor) can crash or exhaust the service,internet->dmz,vuln,CVE-2011-2523,1.6
+TH031,P:H05 ftp-partners,process,D,Availability,Public service can be flooded or abused for resource exhaustion,internet->dmz,exposure,,1.0
+TH032,P:H05 ftp-partners,process,R,Non-repudiation,Host is outside the log-forwarding scope (only server-lan hosts may send to the log server H19): actions of a compromised account cannot be attributed,internet->dmz,design,,0.8
+TH033,P:H06 reverse-proxy,process,D,Availability,Public service can be flooded or abused for resource exhaustion,internet->dmz,exposure,,2.0
+TH034,P:H07 ws-reception,process,T,Integrity,"CVE-2017-0144 (SMBv1 EternalBlue) permits modification of code, config or data on the host",multiple->corp-lan,vuln,CVE-2017-0144,1.6
+TH035,P:H07 ws-reception,process,I,Confidentiality,CVE-2017-0144 (SMBv1 EternalBlue) discloses data held by the service,multiple->corp-lan,vuln,CVE-2017-0144,1.6
+TH036,P:H07 ws-reception,process,D,Availability,CVE-2017-0144 (SMBv1 EternalBlue) can crash or exhaust the service,multiple->corp-lan,vuln,CVE-2017-0144,1.3
+TH037,P:H07 ws-reception,process,R,Non-repudiation,Host is outside the log-forwarding scope (only server-lan hosts may send to the log server H19): actions of a compromised account cannot be attributed,multiple->corp-lan,design,,0.8
+TH038,P:H08 ws-finance,process,T,Integrity,"CVE-2019-0708 (RDP BlueKeep) permits modification of code, config or data on the host",multiple->corp-lan,vuln,CVE-2019-0708,5.9
+TH039,P:H08 ws-finance,process,I,Confidentiality,CVE-2019-0708 (RDP BlueKeep) discloses data held by the service,multiple->corp-lan,vuln,CVE-2019-0708,5.9
+TH040,P:H08 ws-finance,process,D,Availability,CVE-2019-0708 (RDP BlueKeep) can crash or exhaust the service,multiple->corp-lan,vuln,CVE-2019-0708,4.7
+TH041,P:H08 ws-finance,process,R,Non-repudiation,Host is outside the log-forwarding scope (only server-lan hosts may send to the log server H19): actions of a compromised account cannot be attributed,multiple->corp-lan,design,,2.4
+TH042,P:H10 ws-hr,process,T,Integrity,"CVE-2021-34527 (Print Spooler PrintNightmare) permits modification of code, config or data on the host",multiple->corp-lan,vuln,CVE-2021-34527,5.3
+TH043,P:H10 ws-hr,process,I,Confidentiality,CVE-2021-34527 (Print Spooler PrintNightmare) discloses data held by the service,multiple->corp-lan,vuln,CVE-2021-34527,5.3
+TH044,P:H10 ws-hr,process,D,Availability,CVE-2021-34527 (Print Spooler PrintNightmare) can crash or exhaust the service,multiple->corp-lan,vuln,CVE-2021-34527,4.2
+TH045,P:H10 ws-hr,process,E,Authorization,CVE-2021-34527 (Print Spooler PrintNightmare) escalates the attacker to root/SYSTEM,multiple->corp-lan,vuln,CVE-2021-34527,5.3
+TH046,P:H10 ws-hr,process,R,Non-repudiation,Host is outside the log-forwarding scope (only server-lan hosts may send to the log server H19): actions of a compromised account cannot be attributed,multiple->corp-lan,design,,2.4
+TH047,P:H12 printer-floor2,process,S,Authenticity,Default administrator credentials on web UI (MC1): identity can be assumed without a secret the attacker does not already know,corp-lan/mgmt->corp-lan,misconfig,MC1,1.5
+TH048,P:H12 printer-floor2,process,R,Non-repudiation,Host is outside the log-forwarding scope (only server-lan hosts may send to the log server H19): actions of a compromised account cannot be attributed,multiple->corp-lan,design,,0.8
+TH049,P:H13 dc01,process,T,Integrity,"CVE-2020-1472 (Netlogon Zerologon) permits modification of code, config or data on the host",multiple->server-lan,vuln,CVE-2020-1472,10
+TH050,P:H13 dc01,process,I,Confidentiality,CVE-2020-1472 (Netlogon Zerologon) discloses data held by the service,multiple->server-lan,vuln,CVE-2020-1472,10
+TH051,P:H13 dc01,process,D,Availability,CVE-2020-1472 (Netlogon Zerologon) can crash or exhaust the service,multiple->server-lan,vuln,CVE-2020-1472,8.0
+TH052,P:H13 dc01,process,E,Authorization,CVE-2020-1472 (Netlogon Zerologon) escalates the attacker to root/SYSTEM,multiple->server-lan,vuln,CVE-2020-1472,10
+TH053,P:H14 fileserver,process,S,Authenticity,domain-admin from H13 lets a foothold there authenticate as a legitimate principal (T7),server-lan->server-lan,trust,T7,4.2
+TH054,P:H14 fileserver,process,T,Integrity,"CVE-2017-7494 (Samba SambaCry) permits modification of code, config or data on the host",multiple->server-lan,vuln,CVE-2017-7494,5.9
+TH055,P:H14 fileserver,process,I,Confidentiality,CVE-2017-7494 (Samba SambaCry) discloses data held by the service,multiple->server-lan,vuln,CVE-2017-7494,5.9
+TH056,P:H14 fileserver,process,D,Availability,CVE-2017-7494 (Samba SambaCry) can crash or exhaust the service,multiple->server-lan,vuln,CVE-2017-7494,4.7
+TH057,P:H14 fileserver,process,E,Authorization,domain-admin grants root on H14 to a root attacker on H13 (T7),server-lan->server-lan,trust,T7,4.8
+TH058,P:H15 wiki,process,T,Integrity,"CVE-2022-26134 (Confluence OGNL injection) permits modification of code, config or data on the host",multiple->server-lan,vuln,CVE-2022-26134,3.9
+TH059,P:H15 wiki,process,I,Confidentiality,CVE-2022-26134 (Confluence OGNL injection) discloses data held by the service,multiple->server-lan,vuln,CVE-2022-26134,3.9
+TH060,P:H15 wiki,process,D,Availability,CVE-2022-26134 (Confluence OGNL injection) can crash or exhaust the service,multiple->server-lan,vuln,CVE-2022-26134,3.1
+TH061,P:H16 gitlab,process,T,Integrity,"CVE-2021-22205 (GitLab ExifTool RCE) permits modification of code, config or data on the host",multiple->server-lan,vuln,CVE-2021-22205,8.0
+TH062,P:H16 gitlab,process,I,Confidentiality,CVE-2021-22205 (GitLab ExifTool RCE) discloses data held by the service,multiple->server-lan,vuln,CVE-2021-22205,8.0
+TH063,P:H16 gitlab,process,D,Availability,CVE-2021-22205 (GitLab ExifTool RCE) can crash or exhaust the service,multiple->server-lan,vuln,CVE-2021-22205,6.4
+TH064,P:H17 app-server,process,S,Authenticity,ci-deploy-key from H16 lets a foothold there authenticate as a legitimate principal (T4),server-lan->server-lan,trust,T4,5.6
+TH065,P:H17 app-server,process,T,Integrity,"CVE-2017-5638 (Apache Struts S2-045) permits modification of code, config or data on the host",multiple->server-lan,vuln,CVE-2017-5638,8.0
+TH066,P:H17 app-server,process,I,Confidentiality,CVE-2017-5638 (Apache Struts S2-045) discloses data held by the service,multiple->server-lan,vuln,CVE-2017-5638,8.0
+TH067,P:H17 app-server,process,D,Availability,CVE-2017-5638 (Apache Struts S2-045) can crash or exhaust the service,multiple->server-lan,vuln,CVE-2017-5638,6.4
+TH068,P:H18 backup,process,S,Authenticity,ssh-key from H26 lets a foothold there authenticate as a legitimate principal (T1),mgmt->server-lan,trust,T1,5.6
+TH069,P:H18 backup,process,T,Integrity,"CVE-2022-0847 (Linux Dirty Pipe LPE) permits modification of code, config or data on the host",multiple->server-lan,vuln,CVE-2022-0847,6.2
+TH070,P:H18 backup,process,I,Confidentiality,CVE-2022-0847 (Linux Dirty Pipe LPE) discloses data held by the service,multiple->server-lan,vuln,CVE-2022-0847,6.2
+TH071,P:H18 backup,process,D,Availability,CVE-2022-0847 (Linux Dirty Pipe LPE) can crash or exhaust the service,multiple->server-lan,vuln,CVE-2022-0847,5.0
+TH072,P:H18 backup,process,E,Authorization,CVE-2022-0847 (Linux Dirty Pipe LPE) escalates the attacker to root/SYSTEM,multiple->server-lan,vuln,CVE-2022-0847,6.2
+TH073,P:H19 log-server,process,T,Integrity,"CVE-2021-44228 (Log4Shell) permits modification of code, config or data on the host",multiple->server-lan,vuln,CVE-2021-44228,6.0
+TH074,P:H19 log-server,process,I,Confidentiality,CVE-2021-44228 (Log4Shell) discloses data held by the service,multiple->server-lan,vuln,CVE-2021-44228,6.0
+TH075,P:H19 log-server,process,D,Availability,CVE-2021-44228 (Log4Shell) can crash or exhaust the service,multiple->server-lan,vuln,CVE-2021-44228,4.8
+TH076,P:H19 log-server,process,R,Non-repudiation,The central log server is itself exploitable (Log4Shell): audit evidence can be altered or erased by an attacker,server-lan,vuln,CVE-2021-44228,6.0
+TH077,P:H20 db-customers,process,S,Authenticity,ssh-key from H26 lets a foothold there authenticate as a legitimate principal (T2),mgmt->db-zone,trust,T2,7.0
+TH078,P:H20 db-customers,process,S,Authenticity,db-credentials-in-config from H17 lets a foothold there authenticate as a legitimate principal (T9),server-lan->db-zone,trust,T9,7.0
+TH079,P:H20 db-customers,process,T,Integrity,"CVE-2012-2122 (MySQL authentication bypass) permits modification of code, config or data on the host",multiple->db-zone,vuln,CVE-2012-2122,8.1
+TH080,P:H20 db-customers,process,I,Confidentiality,CVE-2012-2122 (MySQL authentication bypass) discloses data held by the service,multiple->db-zone,vuln,CVE-2012-2122,8.1
+TH081,P:H20 db-customers,process,D,Availability,CVE-2012-2122 (MySQL authentication bypass) can crash or exhaust the service,multiple->db-zone,vuln,CVE-2012-2122,6.5
+TH082,P:H20 db-customers,process,T,Integrity,"CVE-2016-5195 (Linux Dirty COW LPE) permits modification of code, config or data on the host",multiple->db-zone,vuln,CVE-2016-5195,7.0
+TH083,P:H20 db-customers,process,I,Confidentiality,CVE-2016-5195 (Linux Dirty COW LPE) discloses data held by the service,multiple->db-zone,vuln,CVE-2016-5195,7.0
+TH084,P:H20 db-customers,process,D,Availability,CVE-2016-5195 (Linux Dirty COW LPE) can crash or exhaust the service,multiple->db-zone,vuln,CVE-2016-5195,5.6
+TH085,P:H20 db-customers,process,E,Authorization,CVE-2016-5195 (Linux Dirty COW LPE) escalates the attacker to root/SYSTEM,multiple->db-zone,vuln,CVE-2016-5195,7.0
+TH086,P:H20 db-customers,process,R,Non-repudiation,Host is outside the log-forwarding scope (only server-lan hosts may send to the log server H19): actions of a compromised account cannot be attributed,multiple->db-zone,design,,4.0
+TH087,P:H21 db-finance,process,S,Authenticity,backup-agent-credentials from H18 lets a foothold there authenticate as a legitimate principal (T3),server-lan->db-zone,trust,T3,7.0
+TH088,P:H21 db-finance,process,T,Integrity,"CVE-2021-4034 (polkit pkexec PwnKit LPE) permits modification of code, config or data on the host",multiple->db-zone,vuln,CVE-2021-4034,7.8
+TH089,P:H21 db-finance,process,I,Confidentiality,CVE-2021-4034 (polkit pkexec PwnKit LPE) discloses data held by the service,multiple->db-zone,vuln,CVE-2021-4034,7.8
+TH090,P:H21 db-finance,process,D,Availability,CVE-2021-4034 (polkit pkexec PwnKit LPE) can crash or exhaust the service,multiple->db-zone,vuln,CVE-2021-4034,6.2
+TH091,P:H21 db-finance,process,E,Authorization,CVE-2021-4034 (polkit pkexec PwnKit LPE) escalates the attacker to root/SYSTEM,multiple->db-zone,vuln,CVE-2021-4034,7.8
+TH092,P:H21 db-finance,process,R,Non-repudiation,Host is outside the log-forwarding scope (only server-lan hosts may send to the log server H19): actions of a compromised account cannot be attributed,multiple->db-zone,design,,4.0
+TH093,P:H26 jump-host,process,S,Authenticity,"SSH password authentication enabled, no lockout (MC2): identity can be assumed without a secret the attacker does not already know",corp-lan/mgmt->mgmt,misconfig,MC2,6.0
+TH094,P:H26 jump-host,process,S,Authenticity,domain-admin from H13 lets a foothold there authenticate as a legitimate principal (T8),server-lan->mgmt,trust,T8,5.6
+TH095,P:H26 jump-host,process,I,Confidentiality,CVE-2018-15473 (OpenSSH user enumeration) discloses data held by the service,multiple->mgmt,vuln,CVE-2018-15473,4.2
+TH096,P:H26 jump-host,process,E,Authorization,domain-admin grants root on H26 to a root attacker on H13 (T8),server-lan->mgmt,trust,T8,6.4
+TH097,P:H26 jump-host,process,R,Non-repudiation,Host is outside the log-forwarding scope (only server-lan hosts may send to the log server H19): actions of a compromised account cannot be attributed,multiple->mgmt,design,,3.2
+TH098,P:H27 monitoring,process,I,Confidentiality,CVE-2021-43798 (Grafana path traversal / file read) discloses data held by the service,multiple->mgmt,vuln,CVE-2021-43798,3.0
+TH099,P:H27 monitoring,process,R,Non-repudiation,Host is outside the log-forwarding scope (only server-lan hosts may send to the log server H19): actions of a compromised account cannot be attributed,multiple->mgmt,design,,1.6
+TH100,D:H01 catalogue/orders-cache,data store,I,Confidentiality,"Contents (catalogue, orders-cache) are readable after compromise of H01",dmz (host boundary),vuln,CVE-2021-41773,7.8
+TH101,D:H01 catalogue/orders-cache,data store,T,Integrity,Contents of H01 can be modified or poisoned after compromise,dmz (host boundary),vuln,CVE-2021-41773,7.8
+TH102,D:H03 mailboxes,data store,I,Confidentiality,Contents (mailboxes) are readable after compromise of H03,dmz (host boundary),vuln,CVE-2021-26855,5.9
+TH103,D:H03 mailboxes,data store,T,Integrity,Contents of H03 can be modified or poisoned after compromise,dmz (host boundary),vuln,CVE-2021-26855,5.9
+TH104,D:H03 mailboxes,data store,D,Availability,Root on H03 allows deletion/encryption of its data,dmz (host boundary),vuln,CVE-2021-26855,5.9
+TH105,D:H04 vpn-credentials,data store,I,Confidentiality,Contents (vpn-credentials) are readable after compromise of H04,dmz (host boundary),vuln,CVE-2019-11510,8.0
+TH106,D:H04 vpn-credentials,data store,T,Integrity,Contents of H04 can be modified or poisoned after compromise,dmz (host boundary),vuln,CVE-2019-11510,8.0
+TH107,D:H04 vpn-credentials,data store,D,Availability,Root on H04 allows deletion/encryption of its data,dmz (host boundary),vuln,CVE-2019-11510,8.0
+TH108,D:H05 partner-files,data store,I,Confidentiality,Contents (partner-files) are readable after compromise of H05,dmz (host boundary),vuln,CVE-2011-2523,2.0
+TH109,D:H05 partner-files,data store,T,Integrity,Contents of H05 can be modified or poisoned after compromise,dmz (host boundary),vuln,CVE-2011-2523,2.0
+TH110,D:H07 user-files,data store,I,Confidentiality,Contents (user-files) are readable after compromise of H07,corp-lan (host boundary),vuln,CVE-2017-0144,1.6
+TH111,D:H07 user-files,data store,T,Integrity,Contents of H07 can be modified or poisoned after compromise,corp-lan (host boundary),vuln,CVE-2017-0144,1.6
+TH112,D:H08 user-files,data store,I,Confidentiality,Contents (user-files) are readable after compromise of H08,corp-lan (host boundary),vuln,CVE-2019-0708,5.9
+TH113,D:H08 user-files,data store,T,Integrity,Contents of H08 can be modified or poisoned after compromise,corp-lan (host boundary),vuln,CVE-2019-0708,5.9
+TH114,D:H10 user-files,data store,I,Confidentiality,Contents (user-files) are readable after compromise of H10,corp-lan (host boundary),vuln,CVE-2021-34527,5.3
+TH115,D:H10 user-files,data store,T,Integrity,Contents of H10 can be modified or poisoned after compromise,corp-lan (host boundary),vuln,CVE-2021-34527,5.3
+TH116,D:H10 user-files,data store,D,Availability,Root on H10 allows deletion/encryption of its data,corp-lan (host boundary),vuln,CVE-2021-34527,5.3
+TH117,D:H12 user-files,data store,I,Confidentiality,Contents (user-files) are readable after compromise of H12,corp-lan (host boundary),trust,,1.0
+TH118,D:H12 user-files,data store,T,Integrity,Contents of H12 can be modified or poisoned after compromise,corp-lan (host boundary),trust,,1.0
+TH119,D:H13 ad-database/password-hashes,data store,I,Confidentiality,"Contents (ad-database, password-hashes) are readable after compromise of H13",server-lan (host boundary),vuln,CVE-2020-1472;T6,10
+TH120,D:H13 ad-database/password-hashes,data store,T,Integrity,Contents of H13 can be modified or poisoned after compromise,server-lan (host boundary),vuln,CVE-2020-1472;T6,10
+TH121,D:H13 ad-database/password-hashes,data store,D,Availability,Root on H13 allows deletion/encryption of its data,server-lan (host boundary),vuln,CVE-2020-1472;T6,10
+TH122,D:H14 shared-documents,data store,I,Confidentiality,Contents (shared-documents) are readable after compromise of H14,server-lan (host boundary),vuln,CVE-2017-7494;T7,5.9
+TH123,D:H14 shared-documents,data store,T,Integrity,Contents of H14 can be modified or poisoned after compromise,server-lan (host boundary),vuln,CVE-2017-7494;T7,5.9
+TH124,D:H14 shared-documents,data store,D,Availability,Root on H14 allows deletion/encryption of its data,server-lan (host boundary),vuln,CVE-2017-7494;T7,5.9
+TH125,D:H15 internal-docs,data store,I,Confidentiality,Contents (internal-docs) are readable after compromise of H15,server-lan (host boundary),vuln,CVE-2022-26134,3.9
+TH126,D:H15 internal-docs,data store,T,Integrity,Contents of H15 can be modified or poisoned after compromise,server-lan (host boundary),vuln,CVE-2022-26134,3.9
+TH127,D:H16 source-code/deploy-keys,data store,I,Confidentiality,"Contents (source-code, deploy-keys) are readable after compromise of H16",server-lan (host boundary),vuln,CVE-2021-22205;T5,8.0
+TH128,D:H16 source-code/deploy-keys,data store,T,Integrity,Contents of H16 can be modified or poisoned after compromise,server-lan (host boundary),vuln,CVE-2021-22205;T5,8.0
+TH129,D:H17 session-data/db-credentials,data store,I,Confidentiality,"Contents (session-data, db-credentials) are readable after compromise of H17",server-lan (host boundary),vuln,CVE-2017-5638;T4,8.0
+TH130,D:H17 session-data/db-credentials,data store,T,Integrity,Contents of H17 can be modified or poisoned after compromise,server-lan (host boundary),vuln,CVE-2017-5638;T4,8.0
+TH131,D:H18 db-backups,data store,I,Confidentiality,Contents (db-backups) are readable after compromise of H18,server-lan (host boundary),vuln,CVE-2022-0847;T1,6.2
+TH132,D:H18 db-backups,data store,T,Integrity,Contents of H18 can be modified or poisoned after compromise,server-lan (host boundary),vuln,CVE-2022-0847;T1,6.2
+TH133,D:H18 db-backups,data store,D,Availability,Root on H18 allows deletion/encryption of its data,server-lan (host boundary),vuln,CVE-2022-0847;T1,6.2
+TH134,D:H19 audit-logs,data store,I,Confidentiality,Contents (audit-logs) are readable after compromise of H19,server-lan (host boundary),vuln,CVE-2021-44228,6.0
+TH135,D:H19 audit-logs,data store,T,Integrity,Contents of H19 can be modified or poisoned after compromise,server-lan (host boundary),vuln,CVE-2021-44228,6.0
+TH136,D:H19 audit-logs,data store,R,Non-repudiation,Audit logs can be rewritten or purged by a compromised log server,server-lan (host boundary),vuln,CVE-2021-44228,6.0
+TH137,D:H20 customer-pii/payment-tokens,data store,I,Confidentiality,"Contents (customer-pii, payment-tokens) are readable after compromise of H20",db-zone (host boundary),vuln,CVE-2012-2122;CVE-2016-5195;T2;T9,8.1
+TH138,D:H20 customer-pii/payment-tokens,data store,T,Integrity,Contents of H20 can be modified or poisoned after compromise,db-zone (host boundary),vuln,CVE-2012-2122;CVE-2016-5195;T2;T9,8.1
+TH139,D:H20 customer-pii/payment-tokens,data store,D,Availability,Root on H20 allows deletion/encryption of its data,db-zone (host boundary),vuln,CVE-2012-2122;CVE-2016-5195;T2;T9,8.1
+TH140,D:H21 ledger/payroll,data store,I,Confidentiality,"Contents (ledger, payroll) are readable after compromise of H21",db-zone (host boundary),vuln,CVE-2021-4034;T3,7.8
+TH141,D:H21 ledger/payroll,data store,T,Integrity,Contents of H21 can be modified or poisoned after compromise,db-zone (host boundary),vuln,CVE-2021-4034;T3,7.8
+TH142,D:H21 ledger/payroll,data store,D,Availability,Root on H21 allows deletion/encryption of its data,db-zone (host boundary),vuln,CVE-2021-4034;T3,7.8
+TH143,D:H26 ssh-keys,data store,I,Confidentiality,Contents (ssh-keys) are readable after compromise of H26,mgmt (host boundary),vuln,CVE-2018-15473;T8,4.2
+TH144,D:H26 ssh-keys,data store,T,Integrity,Contents of H26 can be modified or poisoned after compromise,mgmt (host boundary),vuln,CVE-2018-15473;T8,4.2
+TH145,D:H26 ssh-keys,data store,D,Availability,Root on H26 allows deletion/encryption of its data,mgmt (host boundary),vuln,CVE-2018-15473;T8,4.2
+TH146,D:H27 dashboards,data store,I,Confidentiality,Contents (dashboards) are readable after compromise of H27,mgmt (host boundary),vuln,CVE-2021-43798,3.0
+TH147,D:H27 dashboards,data store,T,Integrity,Contents of H27 can be modified or poisoned after compromise,mgmt (host boundary),vuln,CVE-2021-43798,3.0
+TH148,F:F2 H01->H17,data flow,I,Confidentiality,HTTP carries 'order-requests' unencrypted across dmz->server-lan; sniffing from any foothold in either zone,dmz->server-lan,design,F2,5.2
+TH149,F:F2 H01->H17,data flow,T,Integrity,'order-requests' on the HTTP flow can be altered in transit (no integrity protection),dmz->server-lan,design,F2,5.2
+TH150,F:F2 H01->H17,data flow,S,Authenticity,HTTP endpoints are not authenticated: a rogue peer can inject 'order-requests',dmz->server-lan,design,F2,4.8
+TH151,F:F3 H17->H20,data flow,I,Confidentiality,MySQL carries 'customer-records' unencrypted across server-lan->db-zone; sniffing from any foothold in either zone,server-lan->db-zone,design,F3,6.5
+TH152,F:F3 H17->H20,data flow,T,Integrity,'customer-records' on the MySQL flow can be altered in transit (no integrity protection),server-lan->db-zone,design,F3,6.5
+TH153,F:F4 H17->H21,data flow,I,Confidentiality,PostgreSQL carries 'invoices' unencrypted across server-lan->db-zone; sniffing from any foothold in either zone,server-lan->db-zone,design,F4,6.5
+TH154,F:F4 H17->H21,data flow,T,Integrity,'invoices' on the PostgreSQL flow can be altered in transit (no integrity protection),server-lan->db-zone,design,F4,6.5
+TH155,F:F8 ext-partner->H05,data flow,I,Confidentiality,FTP carries 'partner-files' unencrypted across internet->dmz; sniffing from any foothold in either zone,internet->dmz,design,F8,1.3
+TH156,F:F8 ext-partner->H05,data flow,T,Integrity,'partner-files' on the FTP flow can be altered in transit (no integrity protection),internet->dmz,design,F8,1.3
+TH157,F:F8 ext-partner->H05,data flow,S,Authenticity,FTP endpoints are not authenticated: a rogue peer can inject 'partner-files',internet->dmz,design,F8,1.2
+TH158,F:F10 H19->H27,data flow,I,Confidentiality,HTTP carries 'metrics' unencrypted across server-lan->mgmt; sniffing from any foothold in either zone,server-lan->mgmt,design,F10,2.6
+TH159,F:F10 H19->H27,data flow,T,Integrity,'metrics' on the HTTP flow can be altered in transit (no integrity protection),server-lan->mgmt,design,F10,2.6
+TH160,F:F10 H19->H27,data flow,S,Authenticity,HTTP endpoints are not authenticated: a rogue peer can inject 'metrics',server-lan->mgmt,design,F10,2.4
+TH161,F:rule#7 H03->H13,data flow (undeclared),E,Authorization,"Firewall permits H03 -> H13 (server-lan) on 389,445 although no business data flow is declared: a compromise of the source reaches the target tier directly",dmz->server-lan,design,,6.5
+TH162,F:rule#9 H01->H20,data flow (undeclared),E,Authorization,Firewall permits H01 -> H20 (db-zone) on 3306 although no business data flow is declared: a compromise of the source reaches the target tier directly,dmz->db-zone,design,,6.5
+TH163,F:rule#10 H04->corp-lan,data flow (undeclared),E,Authorization,"Firewall permits H04 -> * (corp-lan) on 445,3389,22 although no business data flow is declared: a compromise of the source reaches the target tier directly",dmz->corp-lan,design,,5.2
+TH164,F:rule#17 H18->db-zone,data flow (undeclared),E,Authorization,Firewall permits H18 -> * (db-zone) on 22 although no business data flow is declared: a compromise of the source reaches the target tier directly,server-lan->db-zone,design,,6.5
+TH165,F:rule#27 H13->corp-lan,data flow (undeclared),E,Authorization,Firewall permits H13 -> * (corp-lan) on 3389 although no business data flow is declared: a compromise of the source reaches the target tier directly,server-lan->corp-lan,design,,5.2

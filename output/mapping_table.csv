@@ -1,0 +1,86 @@
+cve,cwe_source,chain,cwe,capec,capec_name,technique,technique_name,tactic,stride,note
+CVE-2011-2523,NVD API 2.0,alternative(exploit-class),CWE-78,,,T1190,Exploit Public-Facing Application,initial-access,S,strict chain broken: hop3: CAPEC-108 carries no ATT&CK mapping; hop3: CAPEC-15 carries no ATT&CK mapping; hop3: CAPEC-43 carries no ATT&CK mapping; hop3: CAPEC-6 carries no ATT&CK mapping; hop3: CAPEC-88 carries no ATT&CK mapping
+CVE-2012-2122,NVD API 2.0,strict,CWE-287,CAPEC-114,Authentication Abuse,T1548,Abuse Elevation Control Mechanism,privilege-escalation,E,
+CVE-2012-2122,NVD API 2.0,strict,CWE-287,CAPEC-115,Authentication Bypass,T1548,Abuse Elevation Control Mechanism,privilege-escalation,E,
+CVE-2012-2122,NVD API 2.0,strict,CWE-287,CAPEC-57,Utilizing REST's Trust in the System Resource to Obtain Sensitive Data,T1040,Network Sniffing,credential-access,I,
+CVE-2012-2122,NVD API 2.0,strict,CWE-287,CAPEC-57,Utilizing REST's Trust in the System Resource to Obtain Sensitive Data,T1040,Network Sniffing,discovery,I,
+CVE-2012-2122,NVD API 2.0,strict,CWE-287,CAPEC-593,Session Hijacking,T1185,Browser Session Hijacking,collection,I,
+CVE-2012-2122,NVD API 2.0,strict,CWE-287,CAPEC-593,Session Hijacking,T1550.001,Application Access Token,lateral-movement,S,
+CVE-2012-2122,NVD API 2.0,strict,CWE-287,CAPEC-593,Session Hijacking,T1563,Remote Service Session Hijacking,lateral-movement,S,
+CVE-2012-2122,NVD API 2.0,strict,CWE-287,CAPEC-633,Token Impersonation,T1134,Access Token Manipulation,stealth,,
+CVE-2012-2122,NVD API 2.0,strict,CWE-287,CAPEC-633,Token Impersonation,T1134,Access Token Manipulation,privilege-escalation,E,
+CVE-2012-2122,NVD API 2.0,strict,CWE-287,CAPEC-650,Upload a Web Shell to a Web Server,T1505.003,Web Shell,persistence,T,
+CVE-2012-2122,NVD API 2.0,strict,CWE-287,CAPEC-94,Adversary in the Middle (AiTM),T1557,Adversary-in-the-Middle,credential-access,I,
+CVE-2012-2122,NVD API 2.0,strict,CWE-287,CAPEC-94,Adversary in the Middle (AiTM),T1557,Adversary-in-the-Middle,collection,I,
+CVE-2012-2122,NVD API 2.0,alternative(exploit-class),CWE-287,,,T1210,Exploitation of Remote Services,lateral-movement,S,complements strict chain
+CVE-2016-5195,NVD API 2.0,alternative(exploit-class),CWE-362,,,T1068,Exploitation for Privilege Escalation,privilege-escalation,E,strict chain broken: hop3: CAPEC-26 carries no ATT&CK mapping; hop3: CAPEC-29 carries no ATT&CK mapping
+CVE-2017-0144,NVD API 2.0,alternative(exploit-class),NVD-CWE-noinfo,,,T1210,Exploitation of Remote Services,lateral-movement,S,strict chain broken: hop1: NVD gives no concrete CWE (NVD-CWE-noinfo)
+CVE-2017-5638,NVD API 2.0,alternative(exploit-class),CWE-755,,,T1210,Exploitation of Remote Services,lateral-movement,S,strict chain broken: hop2: CWE-755 has no related CAPEC pattern
+CVE-2017-7494,NVD API 2.0,strict,CWE-94,CAPEC-35,Leverage Executable Code in Non-Executable Files,T1027.006,HTML Smuggling,stealth,,
+CVE-2017-7494,NVD API 2.0,strict,CWE-94,CAPEC-35,Leverage Executable Code in Non-Executable Files,T1027.009,Embedded Payloads,stealth,,
+CVE-2017-7494,NVD API 2.0,strict,CWE-94,CAPEC-35,Leverage Executable Code in Non-Executable Files,T1564.009,Resource Forking,stealth,,
+CVE-2017-7494,NVD API 2.0,alternative(exploit-class),CWE-94,,,T1210,Exploitation of Remote Services,lateral-movement,S,complements strict chain
+CVE-2018-15473,NVD API 2.0,alternative(exploit-class),CWE-362,,,T1087,Account Discovery,discovery,I,strict chain broken: hop3: CAPEC-26 carries no ATT&CK mapping; hop3: CAPEC-29 carries no ATT&CK mapping
+CVE-2018-7600,NVD API 2.0,strict,CWE-20,CAPEC-13,Subverting Environment Variable Values,T1574.006,Dynamic Linker Hijacking,stealth,,
+CVE-2018-7600,NVD API 2.0,strict,CWE-20,CAPEC-13,Subverting Environment Variable Values,T1574.006,Dynamic Linker Hijacking,execution,T,
+CVE-2018-7600,NVD API 2.0,strict,CWE-20,CAPEC-13,Subverting Environment Variable Values,T1574.007,Path Interception by PATH Environment Variable,stealth,,
+CVE-2018-7600,NVD API 2.0,strict,CWE-20,CAPEC-13,Subverting Environment Variable Values,T1574.007,Path Interception by PATH Environment Variable,execution,T,
+CVE-2018-7600,NVD API 2.0,strict,CWE-20,CAPEC-267,Leverage Alternate Encoding,T1027,Obfuscated Files or Information,stealth,,
+CVE-2018-7600,NVD API 2.0,strict,CWE-20,CAPEC-31,Accessing/Intercepting/Modifying HTTP Cookies,T1539,Steal Web Session Cookie,credential-access,I,
+CVE-2018-7600,NVD API 2.0,strict,CWE-20,CAPEC-473,Signature Spoof,T1036.001,Invalid Code Signature,stealth,,
+CVE-2018-7600,NVD API 2.0,strict,CWE-20,CAPEC-473,Signature Spoof,T1553.002,Code Signing,defense-impairment,,
+CVE-2018-7600,NVD API 2.0,alternative(exploit-class),CWE-20,,,T1210,Exploitation of Remote Services,lateral-movement,S,complements strict chain
+CVE-2019-0708,NVD API 2.0,alternative(exploit-class),CWE-416,,,T1210,Exploitation of Remote Services,lateral-movement,S,strict chain broken: hop2: CWE-416 has no related CAPEC pattern
+CVE-2019-11510,NVD API 2.0,alternative(exploit-class),CWE-22,,,T1190,Exploit Public-Facing Application,initial-access,S,strict chain broken: hop3: CAPEC-126 carries no ATT&CK mapping; hop3: CAPEC-64 carries no ATT&CK mapping; hop3: CAPEC-76 carries no ATT&CK mapping; hop3: CAPEC-78 carries no ATT&CK mapping; hop3: CAPEC-79 carries no ATT&CK mapping
+CVE-2020-1472,NVD API 2.0,alternative(exploit-class),NVD-CWE-noinfo,,,T1068,Exploitation for Privilege Escalation,privilege-escalation,E,strict chain broken: hop1: NVD gives no concrete CWE (NVD-CWE-noinfo)
+CVE-2021-22205,NVD API 2.0,strict,CWE-94,CAPEC-35,Leverage Executable Code in Non-Executable Files,T1027.006,HTML Smuggling,stealth,,
+CVE-2021-22205,NVD API 2.0,strict,CWE-94,CAPEC-35,Leverage Executable Code in Non-Executable Files,T1027.009,Embedded Payloads,stealth,,
+CVE-2021-22205,NVD API 2.0,strict,CWE-94,CAPEC-35,Leverage Executable Code in Non-Executable Files,T1564.009,Resource Forking,stealth,,
+CVE-2021-22205,NVD API 2.0,alternative(exploit-class),CWE-94,,,T1210,Exploitation of Remote Services,lateral-movement,S,complements strict chain
+CVE-2021-26855,NVD API 2.0,alternative(exploit-class),CWE-918,,,T1190,Exploit Public-Facing Application,initial-access,S,strict chain broken: hop3: CAPEC-664 carries no ATT&CK mapping
+CVE-2021-3156,NVD API 2.0,alternative(exploit-class),CWE-193,,,T1068,Exploitation for Privilege Escalation,privilege-escalation,E,strict chain broken: hop2: CWE-193 has no related CAPEC pattern
+CVE-2021-34527,NVD API 2.0,alternative(exploit-class),NVD-CWE-noinfo,,,T1210,Exploitation of Remote Services,lateral-movement,S,strict chain broken: hop1: NVD gives no concrete CWE (NVD-CWE-noinfo)
+CVE-2021-4034,NVD API 2.0,alternative(exploit-class),CWE-787;CWE-125,,,T1068,Exploitation for Privilege Escalation,privilege-escalation,E,strict chain broken: hop2: CWE-787 has no related CAPEC pattern; hop3: CAPEC-540 carries no ATT&CK mapping
+CVE-2021-41773,NVD API 2.0,alternative(exploit-class),CWE-22,,,T1190,Exploit Public-Facing Application,initial-access,S,strict chain broken: hop3: CAPEC-126 carries no ATT&CK mapping; hop3: CAPEC-64 carries no ATT&CK mapping; hop3: CAPEC-76 carries no ATT&CK mapping; hop3: CAPEC-78 carries no ATT&CK mapping; hop3: CAPEC-79 carries no ATT&CK mapping
+CVE-2021-43798,NVD API 2.0,alternative(exploit-class),CWE-22,,,T1210,Exploitation of Remote Services,lateral-movement,S,strict chain broken: hop3: CAPEC-126 carries no ATT&CK mapping; hop3: CAPEC-64 carries no ATT&CK mapping; hop3: CAPEC-76 carries no ATT&CK mapping; hop3: CAPEC-78 carries no ATT&CK mapping; hop3: CAPEC-79 carries no ATT&CK mapping
+CVE-2021-44228,NVD API 2.0,strict,CWE-20,CAPEC-13,Subverting Environment Variable Values,T1574.006,Dynamic Linker Hijacking,stealth,,
+CVE-2021-44228,NVD API 2.0,strict,CWE-20,CAPEC-13,Subverting Environment Variable Values,T1574.006,Dynamic Linker Hijacking,execution,T,
+CVE-2021-44228,NVD API 2.0,strict,CWE-20,CAPEC-13,Subverting Environment Variable Values,T1574.007,Path Interception by PATH Environment Variable,stealth,,
+CVE-2021-44228,NVD API 2.0,strict,CWE-20,CAPEC-13,Subverting Environment Variable Values,T1574.007,Path Interception by PATH Environment Variable,execution,T,
+CVE-2021-44228,NVD API 2.0,strict,CWE-20,CAPEC-267,Leverage Alternate Encoding,T1027,Obfuscated Files or Information,stealth,,
+CVE-2021-44228,NVD API 2.0,strict,CWE-20,CAPEC-31,Accessing/Intercepting/Modifying HTTP Cookies,T1539,Steal Web Session Cookie,credential-access,I,
+CVE-2021-44228,NVD API 2.0,strict,CWE-20,CAPEC-473,Signature Spoof,T1036.001,Invalid Code Signature,stealth,,
+CVE-2021-44228,NVD API 2.0,strict,CWE-20,CAPEC-473,Signature Spoof,T1553.002,Code Signing,defense-impairment,,
+CVE-2021-44228,NVD API 2.0,strict,CWE-400,CAPEC-227,Sustained Client Engagement,T1499,Endpoint Denial of Service,impact,D,
+CVE-2021-44228,NVD API 2.0,alternative(exploit-class),CWE-20;CWE-400;CWE-502;CWE-917,,,T1210,Exploitation of Remote Services,lateral-movement,S,complements strict chain
+CVE-2022-0847,NVD API 2.0,alternative(exploit-class),CWE-665,,,T1068,Exploitation for Privilege Escalation,privilege-escalation,E,strict chain broken: hop3: CAPEC-26 carries no ATT&CK mapping; hop3: CAPEC-29 carries no ATT&CK mapping
+CVE-2022-22965,NVD API 2.0,strict,CWE-94,CAPEC-35,Leverage Executable Code in Non-Executable Files,T1027.006,HTML Smuggling,stealth,,
+CVE-2022-22965,NVD API 2.0,strict,CWE-94,CAPEC-35,Leverage Executable Code in Non-Executable Files,T1027.009,Embedded Payloads,stealth,,
+CVE-2022-22965,NVD API 2.0,strict,CWE-94,CAPEC-35,Leverage Executable Code in Non-Executable Files,T1564.009,Resource Forking,stealth,,
+CVE-2022-22965,NVD API 2.0,alternative(exploit-class),CWE-94,,,T1210,Exploitation of Remote Services,lateral-movement,S,complements strict chain
+CVE-2022-26134,NVD API 2.0,alternative(exploit-class),CWE-917,,,T1210,Exploitation of Remote Services,lateral-movement,S,strict chain broken: hop2: CWE-917 has no related CAPEC pattern
+MC1,curated,alternative(curated),CWE-1392,,,T1078.001,Default Accounts,stealth,,misconfiguration has no CVE
+MC1,curated,alternative(curated),CWE-1392,,,T1078.001,Default Accounts,persistence,T,misconfiguration has no CVE
+MC1,curated,alternative(curated),CWE-1392,,,T1078.001,Default Accounts,privilege-escalation,E,misconfiguration has no CVE
+MC1,curated,alternative(curated),CWE-1392,,,T1078.001,Default Accounts,initial-access,S,misconfiguration has no CVE
+MC2,curated,strict(non-CVE),CWE-307,CAPEC-49,Password Brute Forcing,T1110.001,Password Guessing,credential-access,I,
+MC2,curated,strict(non-CVE),CWE-307,CAPEC-560,Use of Known Domain Credentials,T1078,Valid Accounts,stealth,,
+MC2,curated,strict(non-CVE),CWE-307,CAPEC-560,Use of Known Domain Credentials,T1078,Valid Accounts,persistence,T,
+MC2,curated,strict(non-CVE),CWE-307,CAPEC-560,Use of Known Domain Credentials,T1078,Valid Accounts,privilege-escalation,E,
+MC2,curated,strict(non-CVE),CWE-307,CAPEC-560,Use of Known Domain Credentials,T1078,Valid Accounts,initial-access,S,
+MC2,curated,strict(non-CVE),CWE-307,CAPEC-565,Password Spraying,T1110.003,Password Spraying,credential-access,I,
+MC2,curated,strict(non-CVE),CWE-307,CAPEC-600,Credential Stuffing,T1110.004,Credential Stuffing,credential-access,I,
+MC2,curated,strict(non-CVE),CWE-307,CAPEC-652,Use of Known Kerberos Credentials,T1558,Steal or Forge Kerberos Tickets,credential-access,I,
+MC2,curated,alternative(curated),CWE-307,,,T1110.001,Password Guessing,credential-access,I,misconfiguration has no CVE
+T1,curated,alternative(curated),,,,T1021.004,SSH,lateral-movement,S,trust ssh-key
+T2,curated,alternative(curated),,,,T1021.004,SSH,lateral-movement,S,trust ssh-key
+T3,curated,alternative(curated),,,,T1078.001,Default Accounts,stealth,,trust backup-agent-credentials
+T3,curated,alternative(curated),,,,T1078.001,Default Accounts,persistence,T,trust backup-agent-credentials
+T3,curated,alternative(curated),,,,T1078.001,Default Accounts,privilege-escalation,E,trust backup-agent-credentials
+T3,curated,alternative(curated),,,,T1078.001,Default Accounts,initial-access,S,trust backup-agent-credentials
+T4,curated,alternative(curated),,,,T1552.001,Credentials In Files,credential-access,I,trust ci-deploy-key
+T5,curated,alternative(curated),,,,T1550,Use Alternate Authentication Material,lateral-movement,S,trust runner-token
+T6,curated,alternative(curated),,,,T1003,OS Credential Dumping,credential-access,I,trust cached-domain-admin-credentials
+T7,curated,alternative(curated),,,,T1550,Use Alternate Authentication Material,lateral-movement,S,trust domain-admin
+T8,curated,alternative(curated),,,,T1550,Use Alternate Authentication Material,lateral-movement,S,trust domain-admin
+T9,curated,alternative(curated),,,,T1552.001,Credentials In Files,credential-access,I,trust db-credentials-in-config

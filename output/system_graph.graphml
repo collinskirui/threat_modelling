@@ -1,0 +1,1548 @@
+<?xml version='1.0' encoding='utf-8'?>
+<graphml xmlns="http://graphml.graphdrawing.org/xmlns" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://graphml.graphdrawing.org/xmlns http://graphml.graphdrawing.org/xmlns/1.0/graphml.xsd">
+  <key id="d4" for="edge" attr.name="data" attr.type="string" />
+  <key id="d3" for="edge" attr.name="protocol" attr.type="string" />
+  <key id="d2" for="edge" attr.name="id" attr.type="string" />
+  <key id="d1" for="edge" attr.name="ports" attr.type="string" />
+  <key id="d0" for="edge" attr.name="kind" attr.type="string" />
+  <graph edgedefault="directed">
+    <node id="H01" />
+    <node id="zone:dmz" />
+    <node id="H01:80/http" />
+    <node id="H01:443/https" />
+    <node id="H17" />
+    <node id="H20" />
+    <node id="H02" />
+    <node id="H03" />
+    <node id="H04" />
+    <node id="H05" />
+    <node id="H06" />
+    <node id="H15" />
+    <node id="H02:53/dns" />
+    <node id="H03:25/smtp" />
+    <node id="H03:443/https" />
+    <node id="H13" />
+    <node id="H04:443/https" />
+    <node id="H07" />
+    <node id="H08" />
+    <node id="H09" />
+    <node id="H10" />
+    <node id="H11" />
+    <node id="H12" />
+    <node id="H05:21/ftp" />
+    <node id="H06:80/http" />
+    <node id="zone:corp-lan" />
+    <node id="H07:445/smb" />
+    <node id="H14" />
+    <node id="H16" />
+    <node id="H18" />
+    <node id="H19" />
+    <node id="H26" />
+    <node id="H27" />
+    <node id="H08:3389/rdp" />
+    <node id="H09:0/polkit" />
+    <node id="H10:445/spooler" />
+    <node id="H11:0/sudo" />
+    <node id="H11:22/ssh" />
+    <node id="H12:80/http" />
+    <node id="zone:server-lan" />
+    <node id="H13:389/ldap" />
+    <node id="H13:445/smb" />
+    <node id="H13:445/netlogon" />
+    <node id="H14:445/smb" />
+    <node id="H15:8090/http" />
+    <node id="H16:443/https" />
+    <node id="H16:22/ssh" />
+    <node id="H17:8080/http" />
+    <node id="H21" />
+    <node id="H18:22/ssh" />
+    <node id="H18:0/kernel" />
+    <node id="H22" />
+    <node id="H19:5044/logstash" />
+    <node id="zone:db-zone" />
+    <node id="H20:3306/mysql" />
+    <node id="H20:0/kernel" />
+    <node id="H21:5432/postgres" />
+    <node id="H21:0/polkit" />
+    <node id="H22:5432/postgres" />
+    <node id="H23" />
+    <node id="zone:dev-lan" />
+    <node id="H23:8080/http" />
+    <node id="H24" />
+    <node id="H25" />
+    <node id="H24:80/http" />
+    <node id="H25:0/sudo" />
+    <node id="H25:22/ssh" />
+    <node id="zone:mgmt" />
+    <node id="H26:22/ssh" />
+    <node id="H27:3000/http" />
+    <node id="INTERNET" />
+    <node id="ext-customer" />
+    <node id="ext-partner" />
+    <node id="ext-employee" />
+    <edge source="H01" target="zone:dmz" id="0">
+      <data key="d0">in_zone</data>
+    </edge>
+    <edge source="H01" target="H01:80/http" id="0">
+      <data key="d0">runs</data>
+    </edge>
+    <edge source="H01" target="H01:443/https" id="0">
+      <data key="d0">runs</data>
+    </edge>
+    <edge source="H01" target="H17" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[8080]</data>
+    </edge>
+    <edge source="H01" target="H17" id="1">
+      <data key="d0">flow</data>
+      <data key="d2">F2</data>
+      <data key="d3">HTTP</data>
+      <data key="d4">order-requests</data>
+    </edge>
+    <edge source="H01" target="H20" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[3306]</data>
+    </edge>
+    <edge source="H01" target="H02" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[53]</data>
+    </edge>
+    <edge source="H01" target="H03" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[25, 443]</data>
+    </edge>
+    <edge source="H01" target="H04" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[443]</data>
+    </edge>
+    <edge source="H01" target="H05" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[21]</data>
+    </edge>
+    <edge source="H01" target="H06" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[80]</data>
+    </edge>
+    <edge source="H01" target="H15" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[8090]</data>
+    </edge>
+    <edge source="H17" target="zone:server-lan" id="0">
+      <data key="d0">in_zone</data>
+    </edge>
+    <edge source="H17" target="H17:8080/http" id="0">
+      <data key="d0">runs</data>
+    </edge>
+    <edge source="H17" target="H20" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[3306]</data>
+    </edge>
+    <edge source="H17" target="H20" id="1">
+      <data key="d0">flow</data>
+      <data key="d2">F3</data>
+      <data key="d3">MySQL</data>
+      <data key="d4">customer-records</data>
+    </edge>
+    <edge source="H17" target="H21" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[5432]</data>
+    </edge>
+    <edge source="H17" target="H21" id="1">
+      <data key="d0">flow</data>
+      <data key="d2">F4</data>
+      <data key="d3">PostgreSQL</data>
+      <data key="d4">invoices</data>
+    </edge>
+    <edge source="H17" target="H19" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[5044]</data>
+    </edge>
+    <edge source="H17" target="H27" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[3000]</data>
+    </edge>
+    <edge source="H17" target="H13" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[389, 445]</data>
+    </edge>
+    <edge source="H17" target="H14" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[445]</data>
+    </edge>
+    <edge source="H17" target="H15" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[8090]</data>
+    </edge>
+    <edge source="H17" target="H16" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[22, 443]</data>
+    </edge>
+    <edge source="H17" target="H18" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[22]</data>
+    </edge>
+    <edge source="H20" target="zone:db-zone" id="0">
+      <data key="d0">in_zone</data>
+    </edge>
+    <edge source="H20" target="H20:3306/mysql" id="0">
+      <data key="d0">runs</data>
+    </edge>
+    <edge source="H20" target="H20:0/kernel" id="0">
+      <data key="d0">runs</data>
+    </edge>
+    <edge source="H20" target="H21" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[5432]</data>
+    </edge>
+    <edge source="H20" target="H22" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[5432]</data>
+    </edge>
+    <edge source="H02" target="zone:dmz" id="0">
+      <data key="d0">in_zone</data>
+    </edge>
+    <edge source="H02" target="H02:53/dns" id="0">
+      <data key="d0">runs</data>
+    </edge>
+    <edge source="H02" target="H01" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[80, 443]</data>
+    </edge>
+    <edge source="H02" target="H03" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[25, 443]</data>
+    </edge>
+    <edge source="H02" target="H04" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[443]</data>
+    </edge>
+    <edge source="H02" target="H05" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[21]</data>
+    </edge>
+    <edge source="H02" target="H06" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[80]</data>
+    </edge>
+    <edge source="H02" target="H15" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[8090]</data>
+    </edge>
+    <edge source="H03" target="zone:dmz" id="0">
+      <data key="d0">in_zone</data>
+    </edge>
+    <edge source="H03" target="H03:25/smtp" id="0">
+      <data key="d0">runs</data>
+    </edge>
+    <edge source="H03" target="H03:443/https" id="0">
+      <data key="d0">runs</data>
+    </edge>
+    <edge source="H03" target="H13" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[389, 445]</data>
+    </edge>
+    <edge source="H03" target="H01" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[80, 443]</data>
+    </edge>
+    <edge source="H03" target="H02" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[53]</data>
+    </edge>
+    <edge source="H03" target="H04" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[443]</data>
+    </edge>
+    <edge source="H03" target="H05" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[21]</data>
+    </edge>
+    <edge source="H03" target="H06" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[80]</data>
+    </edge>
+    <edge source="H03" target="H15" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[8090]</data>
+    </edge>
+    <edge source="H04" target="zone:dmz" id="0">
+      <data key="d0">in_zone</data>
+    </edge>
+    <edge source="H04" target="H04:443/https" id="0">
+      <data key="d0">runs</data>
+    </edge>
+    <edge source="H04" target="H07" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[22, 445, 3389]</data>
+    </edge>
+    <edge source="H04" target="H08" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[22, 445, 3389]</data>
+    </edge>
+    <edge source="H04" target="H09" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[22, 445, 3389]</data>
+    </edge>
+    <edge source="H04" target="H10" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[22, 445, 3389]</data>
+    </edge>
+    <edge source="H04" target="H11" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[22, 445, 3389]</data>
+    </edge>
+    <edge source="H04" target="H12" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[22, 445, 3389]</data>
+    </edge>
+    <edge source="H04" target="H01" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[80, 443]</data>
+    </edge>
+    <edge source="H04" target="H02" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[53]</data>
+    </edge>
+    <edge source="H04" target="H03" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[25, 443]</data>
+    </edge>
+    <edge source="H04" target="H05" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[21]</data>
+    </edge>
+    <edge source="H04" target="H06" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[80]</data>
+    </edge>
+    <edge source="H04" target="H15" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[8090]</data>
+    </edge>
+    <edge source="H05" target="zone:dmz" id="0">
+      <data key="d0">in_zone</data>
+    </edge>
+    <edge source="H05" target="H05:21/ftp" id="0">
+      <data key="d0">runs</data>
+    </edge>
+    <edge source="H05" target="H01" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[80, 443]</data>
+    </edge>
+    <edge source="H05" target="H02" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[53]</data>
+    </edge>
+    <edge source="H05" target="H03" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[25, 443]</data>
+    </edge>
+    <edge source="H05" target="H04" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[443]</data>
+    </edge>
+    <edge source="H05" target="H06" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[80]</data>
+    </edge>
+    <edge source="H05" target="H15" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[8090]</data>
+    </edge>
+    <edge source="H06" target="zone:dmz" id="0">
+      <data key="d0">in_zone</data>
+    </edge>
+    <edge source="H06" target="H06:80/http" id="0">
+      <data key="d0">runs</data>
+    </edge>
+    <edge source="H06" target="H15" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[8090]</data>
+    </edge>
+    <edge source="H06" target="H01" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[80, 443]</data>
+    </edge>
+    <edge source="H06" target="H02" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[53]</data>
+    </edge>
+    <edge source="H06" target="H03" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[25, 443]</data>
+    </edge>
+    <edge source="H06" target="H04" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[443]</data>
+    </edge>
+    <edge source="H06" target="H05" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[21]</data>
+    </edge>
+    <edge source="H15" target="zone:server-lan" id="0">
+      <data key="d0">in_zone</data>
+    </edge>
+    <edge source="H15" target="H15:8090/http" id="0">
+      <data key="d0">runs</data>
+    </edge>
+    <edge source="H15" target="H19" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[5044]</data>
+    </edge>
+    <edge source="H15" target="H27" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[3000]</data>
+    </edge>
+    <edge source="H15" target="H13" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[389, 445]</data>
+    </edge>
+    <edge source="H15" target="H14" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[445]</data>
+    </edge>
+    <edge source="H15" target="H16" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[22, 443]</data>
+    </edge>
+    <edge source="H15" target="H17" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[8080]</data>
+    </edge>
+    <edge source="H15" target="H18" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[22]</data>
+    </edge>
+    <edge source="H13" target="zone:server-lan" id="0">
+      <data key="d0">in_zone</data>
+    </edge>
+    <edge source="H13" target="H13:389/ldap" id="0">
+      <data key="d0">runs</data>
+    </edge>
+    <edge source="H13" target="H13:445/smb" id="0">
+      <data key="d0">runs</data>
+    </edge>
+    <edge source="H13" target="H13:445/netlogon" id="0">
+      <data key="d0">runs</data>
+    </edge>
+    <edge source="H13" target="H19" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[5044]</data>
+    </edge>
+    <edge source="H13" target="H27" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[3000]</data>
+    </edge>
+    <edge source="H13" target="H07" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[3389]</data>
+    </edge>
+    <edge source="H13" target="H08" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[3389]</data>
+    </edge>
+    <edge source="H13" target="H09" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[3389]</data>
+    </edge>
+    <edge source="H13" target="H10" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[3389]</data>
+    </edge>
+    <edge source="H13" target="H11" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[3389]</data>
+    </edge>
+    <edge source="H13" target="H12" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[3389]</data>
+    </edge>
+    <edge source="H13" target="H14" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[445]</data>
+    </edge>
+    <edge source="H13" target="H15" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[8090]</data>
+    </edge>
+    <edge source="H13" target="H16" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[22, 443]</data>
+    </edge>
+    <edge source="H13" target="H17" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[8080]</data>
+    </edge>
+    <edge source="H13" target="H18" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[22]</data>
+    </edge>
+    <edge source="H07" target="zone:corp-lan" id="0">
+      <data key="d0">in_zone</data>
+    </edge>
+    <edge source="H07" target="H07:445/smb" id="0">
+      <data key="d0">runs</data>
+    </edge>
+    <edge source="H07" target="H13" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[389, 443, 445, 8080, 8090]</data>
+    </edge>
+    <edge source="H07" target="H14" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[389, 443, 445, 8080, 8090]</data>
+    </edge>
+    <edge source="H07" target="H15" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[389, 443, 445, 8080, 8090]</data>
+    </edge>
+    <edge source="H07" target="H16" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[389, 443, 445, 8080, 8090]</data>
+    </edge>
+    <edge source="H07" target="H17" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[389, 443, 445, 8080, 8090]</data>
+    </edge>
+    <edge source="H07" target="H18" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[389, 443, 445, 8080, 8090]</data>
+    </edge>
+    <edge source="H07" target="H19" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[389, 443, 445, 8080, 8090]</data>
+    </edge>
+    <edge source="H07" target="H01" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[80, 443]</data>
+    </edge>
+    <edge source="H07" target="H02" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[80, 443]</data>
+    </edge>
+    <edge source="H07" target="H03" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[80, 443]</data>
+    </edge>
+    <edge source="H07" target="H04" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[80, 443]</data>
+    </edge>
+    <edge source="H07" target="H05" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[80, 443]</data>
+    </edge>
+    <edge source="H07" target="H06" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[80, 443]</data>
+    </edge>
+    <edge source="H07" target="H26" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[22]</data>
+    </edge>
+    <edge source="H07" target="H27" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[22]</data>
+    </edge>
+    <edge source="H07" target="H08" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[3389]</data>
+    </edge>
+    <edge source="H07" target="H10" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[445]</data>
+    </edge>
+    <edge source="H07" target="H11" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[22]</data>
+    </edge>
+    <edge source="H07" target="H12" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[80]</data>
+    </edge>
+    <edge source="H08" target="zone:corp-lan" id="0">
+      <data key="d0">in_zone</data>
+    </edge>
+    <edge source="H08" target="H08:3389/rdp" id="0">
+      <data key="d0">runs</data>
+    </edge>
+    <edge source="H08" target="H13" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[389, 443, 445, 8080, 8090]</data>
+    </edge>
+    <edge source="H08" target="H14" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[389, 443, 445, 8080, 8090]</data>
+    </edge>
+    <edge source="H08" target="H15" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[389, 443, 445, 8080, 8090]</data>
+    </edge>
+    <edge source="H08" target="H16" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[389, 443, 445, 8080, 8090]</data>
+    </edge>
+    <edge source="H08" target="H17" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[389, 443, 445, 8080, 8090]</data>
+    </edge>
+    <edge source="H08" target="H18" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[389, 443, 445, 8080, 8090]</data>
+    </edge>
+    <edge source="H08" target="H19" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[389, 443, 445, 8080, 8090]</data>
+    </edge>
+    <edge source="H08" target="H01" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[80, 443]</data>
+    </edge>
+    <edge source="H08" target="H02" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[80, 443]</data>
+    </edge>
+    <edge source="H08" target="H03" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[80, 443]</data>
+    </edge>
+    <edge source="H08" target="H04" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[80, 443]</data>
+    </edge>
+    <edge source="H08" target="H05" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[80, 443]</data>
+    </edge>
+    <edge source="H08" target="H06" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[80, 443]</data>
+    </edge>
+    <edge source="H08" target="H26" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[22]</data>
+    </edge>
+    <edge source="H08" target="H27" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[22]</data>
+    </edge>
+    <edge source="H08" target="H07" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[445]</data>
+    </edge>
+    <edge source="H08" target="H10" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[445]</data>
+    </edge>
+    <edge source="H08" target="H11" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[22]</data>
+    </edge>
+    <edge source="H08" target="H12" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[80]</data>
+    </edge>
+    <edge source="H09" target="zone:corp-lan" id="0">
+      <data key="d0">in_zone</data>
+    </edge>
+    <edge source="H09" target="H09:0/polkit" id="0">
+      <data key="d0">runs</data>
+    </edge>
+    <edge source="H09" target="H13" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[389, 443, 445, 8080, 8090]</data>
+    </edge>
+    <edge source="H09" target="H14" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[389, 443, 445, 8080, 8090]</data>
+    </edge>
+    <edge source="H09" target="H15" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[389, 443, 445, 8080, 8090]</data>
+    </edge>
+    <edge source="H09" target="H16" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[389, 443, 445, 8080, 8090]</data>
+    </edge>
+    <edge source="H09" target="H17" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[389, 443, 445, 8080, 8090]</data>
+    </edge>
+    <edge source="H09" target="H18" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[389, 443, 445, 8080, 8090]</data>
+    </edge>
+    <edge source="H09" target="H19" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[389, 443, 445, 8080, 8090]</data>
+    </edge>
+    <edge source="H09" target="H01" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[80, 443]</data>
+    </edge>
+    <edge source="H09" target="H02" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[80, 443]</data>
+    </edge>
+    <edge source="H09" target="H03" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[80, 443]</data>
+    </edge>
+    <edge source="H09" target="H04" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[80, 443]</data>
+    </edge>
+    <edge source="H09" target="H05" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[80, 443]</data>
+    </edge>
+    <edge source="H09" target="H06" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[80, 443]</data>
+    </edge>
+    <edge source="H09" target="H26" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[22]</data>
+    </edge>
+    <edge source="H09" target="H27" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[22]</data>
+    </edge>
+    <edge source="H09" target="H07" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[445]</data>
+    </edge>
+    <edge source="H09" target="H08" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[3389]</data>
+    </edge>
+    <edge source="H09" target="H10" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[445]</data>
+    </edge>
+    <edge source="H09" target="H11" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[22]</data>
+    </edge>
+    <edge source="H09" target="H12" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[80]</data>
+    </edge>
+    <edge source="H10" target="zone:corp-lan" id="0">
+      <data key="d0">in_zone</data>
+    </edge>
+    <edge source="H10" target="H10:445/spooler" id="0">
+      <data key="d0">runs</data>
+    </edge>
+    <edge source="H10" target="H13" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[389, 443, 445, 8080, 8090]</data>
+    </edge>
+    <edge source="H10" target="H14" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[389, 443, 445, 8080, 8090]</data>
+    </edge>
+    <edge source="H10" target="H15" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[389, 443, 445, 8080, 8090]</data>
+    </edge>
+    <edge source="H10" target="H16" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[389, 443, 445, 8080, 8090]</data>
+    </edge>
+    <edge source="H10" target="H17" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[389, 443, 445, 8080, 8090]</data>
+    </edge>
+    <edge source="H10" target="H18" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[389, 443, 445, 8080, 8090]</data>
+    </edge>
+    <edge source="H10" target="H19" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[389, 443, 445, 8080, 8090]</data>
+    </edge>
+    <edge source="H10" target="H01" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[80, 443]</data>
+    </edge>
+    <edge source="H10" target="H02" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[80, 443]</data>
+    </edge>
+    <edge source="H10" target="H03" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[80, 443]</data>
+    </edge>
+    <edge source="H10" target="H04" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[80, 443]</data>
+    </edge>
+    <edge source="H10" target="H05" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[80, 443]</data>
+    </edge>
+    <edge source="H10" target="H06" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[80, 443]</data>
+    </edge>
+    <edge source="H10" target="H26" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[22]</data>
+    </edge>
+    <edge source="H10" target="H27" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[22]</data>
+    </edge>
+    <edge source="H10" target="H07" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[445]</data>
+    </edge>
+    <edge source="H10" target="H08" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[3389]</data>
+    </edge>
+    <edge source="H10" target="H11" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[22]</data>
+    </edge>
+    <edge source="H10" target="H12" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[80]</data>
+    </edge>
+    <edge source="H11" target="zone:corp-lan" id="0">
+      <data key="d0">in_zone</data>
+    </edge>
+    <edge source="H11" target="H11:0/sudo" id="0">
+      <data key="d0">runs</data>
+    </edge>
+    <edge source="H11" target="H11:22/ssh" id="0">
+      <data key="d0">runs</data>
+    </edge>
+    <edge source="H11" target="H13" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[389, 443, 445, 8080, 8090]</data>
+    </edge>
+    <edge source="H11" target="H14" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[389, 443, 445, 8080, 8090]</data>
+    </edge>
+    <edge source="H11" target="H15" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[389, 443, 445, 8080, 8090]</data>
+    </edge>
+    <edge source="H11" target="H16" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[389, 443, 445, 8080, 8090]</data>
+    </edge>
+    <edge source="H11" target="H17" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[389, 443, 445, 8080, 8090]</data>
+    </edge>
+    <edge source="H11" target="H18" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[389, 443, 445, 8080, 8090]</data>
+    </edge>
+    <edge source="H11" target="H19" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[389, 443, 445, 8080, 8090]</data>
+    </edge>
+    <edge source="H11" target="H01" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[80, 443]</data>
+    </edge>
+    <edge source="H11" target="H02" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[80, 443]</data>
+    </edge>
+    <edge source="H11" target="H03" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[80, 443]</data>
+    </edge>
+    <edge source="H11" target="H04" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[80, 443]</data>
+    </edge>
+    <edge source="H11" target="H05" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[80, 443]</data>
+    </edge>
+    <edge source="H11" target="H06" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[80, 443]</data>
+    </edge>
+    <edge source="H11" target="H26" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[22]</data>
+    </edge>
+    <edge source="H11" target="H27" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[22]</data>
+    </edge>
+    <edge source="H11" target="H07" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[445]</data>
+    </edge>
+    <edge source="H11" target="H08" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[3389]</data>
+    </edge>
+    <edge source="H11" target="H10" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[445]</data>
+    </edge>
+    <edge source="H11" target="H12" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[80]</data>
+    </edge>
+    <edge source="H12" target="zone:corp-lan" id="0">
+      <data key="d0">in_zone</data>
+    </edge>
+    <edge source="H12" target="H12:80/http" id="0">
+      <data key="d0">runs</data>
+    </edge>
+    <edge source="H12" target="H13" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[389, 443, 445, 8080, 8090]</data>
+    </edge>
+    <edge source="H12" target="H14" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[389, 443, 445, 8080, 8090]</data>
+    </edge>
+    <edge source="H12" target="H15" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[389, 443, 445, 8080, 8090]</data>
+    </edge>
+    <edge source="H12" target="H16" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[389, 443, 445, 8080, 8090]</data>
+    </edge>
+    <edge source="H12" target="H17" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[389, 443, 445, 8080, 8090]</data>
+    </edge>
+    <edge source="H12" target="H18" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[389, 443, 445, 8080, 8090]</data>
+    </edge>
+    <edge source="H12" target="H19" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[389, 443, 445, 8080, 8090]</data>
+    </edge>
+    <edge source="H12" target="H01" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[80, 443]</data>
+    </edge>
+    <edge source="H12" target="H02" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[80, 443]</data>
+    </edge>
+    <edge source="H12" target="H03" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[80, 443]</data>
+    </edge>
+    <edge source="H12" target="H04" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[80, 443]</data>
+    </edge>
+    <edge source="H12" target="H05" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[80, 443]</data>
+    </edge>
+    <edge source="H12" target="H06" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[80, 443]</data>
+    </edge>
+    <edge source="H12" target="H26" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[22]</data>
+    </edge>
+    <edge source="H12" target="H27" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[22]</data>
+    </edge>
+    <edge source="H12" target="H07" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[445]</data>
+    </edge>
+    <edge source="H12" target="H08" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[3389]</data>
+    </edge>
+    <edge source="H12" target="H10" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[445]</data>
+    </edge>
+    <edge source="H12" target="H11" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[22]</data>
+    </edge>
+    <edge source="H14" target="zone:server-lan" id="0">
+      <data key="d0">in_zone</data>
+    </edge>
+    <edge source="H14" target="H14:445/smb" id="0">
+      <data key="d0">runs</data>
+    </edge>
+    <edge source="H14" target="H19" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[5044]</data>
+    </edge>
+    <edge source="H14" target="H27" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[3000]</data>
+    </edge>
+    <edge source="H14" target="H13" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[389, 445]</data>
+    </edge>
+    <edge source="H14" target="H15" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[8090]</data>
+    </edge>
+    <edge source="H14" target="H16" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[22, 443]</data>
+    </edge>
+    <edge source="H14" target="H17" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[8080]</data>
+    </edge>
+    <edge source="H14" target="H18" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[22]</data>
+    </edge>
+    <edge source="H16" target="zone:server-lan" id="0">
+      <data key="d0">in_zone</data>
+    </edge>
+    <edge source="H16" target="H16:443/https" id="0">
+      <data key="d0">runs</data>
+    </edge>
+    <edge source="H16" target="H16:22/ssh" id="0">
+      <data key="d0">runs</data>
+    </edge>
+    <edge source="H16" target="H19" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[5044]</data>
+    </edge>
+    <edge source="H16" target="H27" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[3000]</data>
+    </edge>
+    <edge source="H16" target="H13" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[389, 445]</data>
+    </edge>
+    <edge source="H16" target="H14" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[445]</data>
+    </edge>
+    <edge source="H16" target="H15" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[8090]</data>
+    </edge>
+    <edge source="H16" target="H17" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[8080]</data>
+    </edge>
+    <edge source="H16" target="H18" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[22]</data>
+    </edge>
+    <edge source="H18" target="zone:server-lan" id="0">
+      <data key="d0">in_zone</data>
+    </edge>
+    <edge source="H18" target="H18:22/ssh" id="0">
+      <data key="d0">runs</data>
+    </edge>
+    <edge source="H18" target="H18:0/kernel" id="0">
+      <data key="d0">runs</data>
+    </edge>
+    <edge source="H18" target="H20" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[22]</data>
+    </edge>
+    <edge source="H18" target="H20" id="1">
+      <data key="d0">flow</data>
+      <data key="d2">F5</data>
+      <data key="d3">SSH</data>
+      <data key="d4">db-backup</data>
+    </edge>
+    <edge source="H18" target="H21" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[22]</data>
+    </edge>
+    <edge source="H18" target="H21" id="1">
+      <data key="d0">flow</data>
+      <data key="d2">F6</data>
+      <data key="d3">SSH</data>
+      <data key="d4">db-backup</data>
+    </edge>
+    <edge source="H18" target="H22" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[22]</data>
+    </edge>
+    <edge source="H18" target="H22" id="1">
+      <data key="d0">flow</data>
+      <data key="d2">F7</data>
+      <data key="d3">SSH</data>
+      <data key="d4">db-backup</data>
+    </edge>
+    <edge source="H18" target="H19" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[5044]</data>
+    </edge>
+    <edge source="H18" target="H27" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[3000]</data>
+    </edge>
+    <edge source="H18" target="H13" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[389, 445]</data>
+    </edge>
+    <edge source="H18" target="H14" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[445]</data>
+    </edge>
+    <edge source="H18" target="H15" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[8090]</data>
+    </edge>
+    <edge source="H18" target="H16" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[22, 443]</data>
+    </edge>
+    <edge source="H18" target="H17" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[8080]</data>
+    </edge>
+    <edge source="H19" target="zone:server-lan" id="0">
+      <data key="d0">in_zone</data>
+    </edge>
+    <edge source="H19" target="H19:5044/logstash" id="0">
+      <data key="d0">runs</data>
+    </edge>
+    <edge source="H19" target="H27" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[3000]</data>
+    </edge>
+    <edge source="H19" target="H27" id="1">
+      <data key="d0">flow</data>
+      <data key="d2">F10</data>
+      <data key="d3">HTTP</data>
+      <data key="d4">metrics</data>
+    </edge>
+    <edge source="H19" target="H13" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[389, 445]</data>
+    </edge>
+    <edge source="H19" target="H14" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[445]</data>
+    </edge>
+    <edge source="H19" target="H15" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[8090]</data>
+    </edge>
+    <edge source="H19" target="H16" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[22, 443]</data>
+    </edge>
+    <edge source="H19" target="H17" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[8080]</data>
+    </edge>
+    <edge source="H19" target="H18" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[22]</data>
+    </edge>
+    <edge source="H26" target="zone:mgmt" id="0">
+      <data key="d0">in_zone</data>
+    </edge>
+    <edge source="H26" target="H26:22/ssh" id="0">
+      <data key="d0">runs</data>
+    </edge>
+    <edge source="H26" target="H13" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[22, 443]</data>
+    </edge>
+    <edge source="H26" target="H14" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[22, 443]</data>
+    </edge>
+    <edge source="H26" target="H15" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[22, 443]</data>
+    </edge>
+    <edge source="H26" target="H16" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[22, 443]</data>
+    </edge>
+    <edge source="H26" target="H17" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[22, 443]</data>
+    </edge>
+    <edge source="H26" target="H18" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[22, 443]</data>
+    </edge>
+    <edge source="H26" target="H19" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[22, 443]</data>
+    </edge>
+    <edge source="H26" target="H20" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[22, 3306, 5432]</data>
+    </edge>
+    <edge source="H26" target="H21" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[22, 3306, 5432]</data>
+    </edge>
+    <edge source="H26" target="H22" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[22, 3306, 5432]</data>
+    </edge>
+    <edge source="H26" target="H07" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[22, 445, 3389]</data>
+    </edge>
+    <edge source="H26" target="H08" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[22, 445, 3389]</data>
+    </edge>
+    <edge source="H26" target="H09" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[22, 445, 3389]</data>
+    </edge>
+    <edge source="H26" target="H10" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[22, 445, 3389]</data>
+    </edge>
+    <edge source="H26" target="H11" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[22, 445, 3389]</data>
+    </edge>
+    <edge source="H26" target="H12" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[22, 445, 3389]</data>
+    </edge>
+    <edge source="H26" target="H23" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[22]</data>
+    </edge>
+    <edge source="H26" target="H24" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[22]</data>
+    </edge>
+    <edge source="H26" target="H25" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[22]</data>
+    </edge>
+    <edge source="H26" target="H27" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[3000]</data>
+    </edge>
+    <edge source="H27" target="zone:mgmt" id="0">
+      <data key="d0">in_zone</data>
+    </edge>
+    <edge source="H27" target="H27:3000/http" id="0">
+      <data key="d0">runs</data>
+    </edge>
+    <edge source="H27" target="H13" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[22, 443]</data>
+    </edge>
+    <edge source="H27" target="H14" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[22, 443]</data>
+    </edge>
+    <edge source="H27" target="H15" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[22, 443]</data>
+    </edge>
+    <edge source="H27" target="H16" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[22, 443]</data>
+    </edge>
+    <edge source="H27" target="H17" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[22, 443]</data>
+    </edge>
+    <edge source="H27" target="H18" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[22, 443]</data>
+    </edge>
+    <edge source="H27" target="H19" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[22, 443]</data>
+    </edge>
+    <edge source="H27" target="H20" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[22, 3306, 5432]</data>
+    </edge>
+    <edge source="H27" target="H21" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[22, 3306, 5432]</data>
+    </edge>
+    <edge source="H27" target="H22" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[22, 3306, 5432]</data>
+    </edge>
+    <edge source="H27" target="H07" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[22, 445, 3389]</data>
+    </edge>
+    <edge source="H27" target="H08" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[22, 445, 3389]</data>
+    </edge>
+    <edge source="H27" target="H09" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[22, 445, 3389]</data>
+    </edge>
+    <edge source="H27" target="H10" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[22, 445, 3389]</data>
+    </edge>
+    <edge source="H27" target="H11" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[22, 445, 3389]</data>
+    </edge>
+    <edge source="H27" target="H12" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[22, 445, 3389]</data>
+    </edge>
+    <edge source="H27" target="H23" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[22]</data>
+    </edge>
+    <edge source="H27" target="H24" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[22]</data>
+    </edge>
+    <edge source="H27" target="H25" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[22]</data>
+    </edge>
+    <edge source="H27" target="H26" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[22]</data>
+    </edge>
+    <edge source="H21" target="zone:db-zone" id="0">
+      <data key="d0">in_zone</data>
+    </edge>
+    <edge source="H21" target="H21:5432/postgres" id="0">
+      <data key="d0">runs</data>
+    </edge>
+    <edge source="H21" target="H21:0/polkit" id="0">
+      <data key="d0">runs</data>
+    </edge>
+    <edge source="H21" target="H20" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[3306]</data>
+    </edge>
+    <edge source="H21" target="H22" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[5432]</data>
+    </edge>
+    <edge source="H22" target="zone:db-zone" id="0">
+      <data key="d0">in_zone</data>
+    </edge>
+    <edge source="H22" target="H22:5432/postgres" id="0">
+      <data key="d0">runs</data>
+    </edge>
+    <edge source="H22" target="H20" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[3306]</data>
+    </edge>
+    <edge source="H22" target="H21" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[5432]</data>
+    </edge>
+    <edge source="H23" target="zone:dev-lan" id="0">
+      <data key="d0">in_zone</data>
+    </edge>
+    <edge source="H23" target="H23:8080/http" id="0">
+      <data key="d0">runs</data>
+    </edge>
+    <edge source="H23" target="H16" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[22, 443]</data>
+    </edge>
+    <edge source="H23" target="H01" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[80]</data>
+    </edge>
+    <edge source="H23" target="H02" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[80]</data>
+    </edge>
+    <edge source="H23" target="H03" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[80]</data>
+    </edge>
+    <edge source="H23" target="H04" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[80]</data>
+    </edge>
+    <edge source="H23" target="H05" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[80]</data>
+    </edge>
+    <edge source="H23" target="H06" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[80]</data>
+    </edge>
+    <edge source="H23" target="H24" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[80]</data>
+    </edge>
+    <edge source="H23" target="H25" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[22]</data>
+    </edge>
+    <edge source="H23" target="H15" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[8090]</data>
+    </edge>
+    <edge source="H24" target="zone:dev-lan" id="0">
+      <data key="d0">in_zone</data>
+    </edge>
+    <edge source="H24" target="H24:80/http" id="0">
+      <data key="d0">runs</data>
+    </edge>
+    <edge source="H24" target="H16" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[22, 443]</data>
+    </edge>
+    <edge source="H24" target="H01" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[80]</data>
+    </edge>
+    <edge source="H24" target="H02" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[80]</data>
+    </edge>
+    <edge source="H24" target="H03" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[80]</data>
+    </edge>
+    <edge source="H24" target="H04" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[80]</data>
+    </edge>
+    <edge source="H24" target="H05" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[80]</data>
+    </edge>
+    <edge source="H24" target="H06" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[80]</data>
+    </edge>
+    <edge source="H24" target="H23" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[8080]</data>
+    </edge>
+    <edge source="H24" target="H25" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[22]</data>
+    </edge>
+    <edge source="H24" target="H15" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[8090]</data>
+    </edge>
+    <edge source="H25" target="zone:dev-lan" id="0">
+      <data key="d0">in_zone</data>
+    </edge>
+    <edge source="H25" target="H25:0/sudo" id="0">
+      <data key="d0">runs</data>
+    </edge>
+    <edge source="H25" target="H25:22/ssh" id="0">
+      <data key="d0">runs</data>
+    </edge>
+    <edge source="H25" target="H16" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[22, 443]</data>
+    </edge>
+    <edge source="H25" target="H01" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[80]</data>
+    </edge>
+    <edge source="H25" target="H02" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[80]</data>
+    </edge>
+    <edge source="H25" target="H03" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[80]</data>
+    </edge>
+    <edge source="H25" target="H04" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[80]</data>
+    </edge>
+    <edge source="H25" target="H05" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[80]</data>
+    </edge>
+    <edge source="H25" target="H06" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[80]</data>
+    </edge>
+    <edge source="H25" target="H23" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[8080]</data>
+    </edge>
+    <edge source="H25" target="H24" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[80]</data>
+    </edge>
+    <edge source="H25" target="H15" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[8090]</data>
+    </edge>
+    <edge source="INTERNET" target="H01" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[80, 443]</data>
+    </edge>
+    <edge source="INTERNET" target="H03" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[25, 443]</data>
+    </edge>
+    <edge source="INTERNET" target="H04" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[443]</data>
+    </edge>
+    <edge source="INTERNET" target="H02" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[53]</data>
+    </edge>
+    <edge source="INTERNET" target="H05" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[21]</data>
+    </edge>
+    <edge source="INTERNET" target="H06" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[80]</data>
+    </edge>
+    <edge source="INTERNET" target="H15" id="0">
+      <data key="d0">reach</data>
+      <data key="d1">[8090]</data>
+    </edge>
+    <edge source="ext-customer" target="H01" id="0">
+      <data key="d0">flow</data>
+      <data key="d2">F1</data>
+      <data key="d3">HTTPS</data>
+      <data key="d4">orders</data>
+    </edge>
+    <edge source="ext-partner" target="H05" id="0">
+      <data key="d0">flow</data>
+      <data key="d2">F8</data>
+      <data key="d3">FTP</data>
+      <data key="d4">partner-files</data>
+    </edge>
+    <edge source="ext-employee" target="H04" id="0">
+      <data key="d0">flow</data>
+      <data key="d2">F9</data>
+      <data key="d3">HTTPS</data>
+      <data key="d4">vpn-session</data>
+    </edge>
+  </graph>
+</graphml>

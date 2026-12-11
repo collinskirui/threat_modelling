@@ -1,0 +1,27 @@
+{
+  "versions": {
+    "retrieved_utc": "2026-12-11T20:24:48Z",
+    "capec": {
+      "version": "3.9",
+      "file": "capec_latest.xml",
+      "sha256": "70279a2dff0cb0ad79e546adb07828335a704ad5210e047e09e986172fc9e34d",
+      "patterns": 559
+    },
+    "attack_enterprise": {
+      "version": "20.1",
+      "file": "enterprise-attack.json",
+      "sha256": "539a843a7b53ed9749740b2123dddae3726b1a4831841c32aca740b011b910b5",
+      "techniques": 706
+    },
+    "strict_chain_available": true
+  },
+  "total_unique_cves": 22,
+  "strict_mapped": 6,
+  "strict_mapped_pct": 27.3,
+  "strict_unmapped": 16,
+  "anchored_by_alternative_chain": 22,
+  "cwe_source": {
+    "NVD API 2.0": 22
+  },
+  "warning": null
+}

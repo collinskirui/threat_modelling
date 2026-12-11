@@ -1,0 +1,166 @@
+{
+  "baseline (A1: all zones flat, T8 authoritative)": {
+    "baseline_per_goal": {
+      "G1": 1.98,
+      "G2": 9.04,
+      "G3": 6.33
+    },
+    "baseline_hosts": 19,
+    "baseline_paths": 77,
+    "plans": {
+      "min-cost plan (M07,M09,M17)": {
+        "per_goal": {
+          "G1": 0.0,
+          "G2": 0.0,
+          "G3": 0.0
+        },
+        "paths": 0,
+        "hosts": 15,
+        "cost": 18500
+      },
+      "CVE-only plan (M06,M07,M09)": {
+        "per_goal": {
+          "G1": 0.0,
+          "G2": 0.0,
+          "G3": 4.5
+        },
+        "paths": 5,
+        "hosts": 18,
+        "cost": 23000
+      },
+      "hardened plan": {
+        "per_goal": {
+          "G1": 0.0,
+          "G2": 0.0,
+          "G3": 0.0
+        },
+        "paths": 0,
+        "hosts": 4,
+        "cost": 69700
+      }
+    }
+  },
+  "V1 DMZ isolated": {
+    "baseline_per_goal": {
+      "G1": 1.98,
+      "G2": 9.04,
+      "G3": 6.33
+    },
+    "baseline_hosts": 19,
+    "baseline_paths": 77,
+    "plans": {
+      "min-cost plan (M07,M09,M17)": {
+        "per_goal": {
+          "G1": 0.0,
+          "G2": 0.0,
+          "G3": 0.0
+        },
+        "paths": 0,
+        "hosts": 15,
+        "cost": 18500
+      },
+      "CVE-only plan (M06,M07,M09)": {
+        "per_goal": {
+          "G1": 0.0,
+          "G2": 0.0,
+          "G3": 4.5
+        },
+        "paths": 5,
+        "hosts": 18,
+        "cost": 23000
+      },
+      "hardened plan": {
+        "per_goal": {
+          "G1": 0.0,
+          "G2": 0.0,
+          "G3": 0.0
+        },
+        "paths": 0,
+        "hosts": 4,
+        "cost": 69700
+      }
+    }
+  },
+  "V2 T8 blocked": {
+    "baseline_per_goal": {
+      "G1": 1.98,
+      "G2": 9.04,
+      "G3": 4.5
+    },
+    "baseline_hosts": 19,
+    "baseline_paths": 58,
+    "plans": {
+      "min-cost plan (M07,M09,M17)": {
+        "per_goal": {
+          "G1": 0.0,
+          "G2": 0.0,
+          "G3": 0.0
+        },
+        "paths": 0,
+        "hosts": 15,
+        "cost": 18500
+      },
+      "CVE-only plan (M06,M07,M09)": {
+        "per_goal": {
+          "G1": 0.0,
+          "G2": 0.0,
+          "G3": 4.5
+        },
+        "paths": 5,
+        "hosts": 18,
+        "cost": 23000
+      },
+      "hardened plan": {
+        "per_goal": {
+          "G1": 0.0,
+          "G2": 0.0,
+          "G3": 0.0
+        },
+        "paths": 0,
+        "hosts": 4,
+        "cost": 69700
+      }
+    }
+  },
+  "V1+V2 (DMZ isolated and T8 blocked)": {
+    "baseline_per_goal": {
+      "G1": 1.98,
+      "G2": 9.04,
+      "G3": 4.5
+    },
+    "baseline_hosts": 19,
+    "baseline_paths": 58,
+    "plans": {
+      "min-cost plan (M07,M09,M17)": {
+        "per_goal": {
+          "G1": 0.0,
+          "G2": 0.0,
+          "G3": 0.0
+        },
+        "paths": 0,
+        "hosts": 15,
+        "cost": 18500
+      },
+      "CVE-only plan (M06,M07,M09)": {
+        "per_goal": {
+          "G1": 0.0,
+          "G2": 0.0,
+          "G3": 4.5
+        },
+        "paths": 5,
+        "hosts": 18,
+        "cost": 23000
+      },
+      "hardened plan": {
+        "per_goal": {
+          "G1": 0.0,
+          "G2": 0.0,
+          "G3": 0.0
+        },
+        "paths": 0,
+        "hosts": 4,
+        "cost": 69700
+      }
+    }
+  }
+}

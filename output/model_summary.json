@@ -1,0 +1,24 @@
+{
+  "hosts": 27,
+  "zones": 7,
+  "firewall_rules": 28,
+  "cve_instances": 24,
+  "unique_cves": 22,
+  "trust_relations": 9,
+  "mitigations": 18,
+  "total_cost": 246700,
+  "reach_pairs": 303,
+  "warnings": [
+    "firewall_rules[11]: zone-wide allow corp-lan->server-lan ports [445, 389, 443, 8080, 8090] (wildcard on both ends)",
+    "firewall_rules[12]: zone-wide allow corp-lan->dmz ports [80, 443] (wildcard on both ends)",
+    "firewall_rules[13]: zone-wide allow corp-lan->internet ports [80, 443] (wildcard on both ends)",
+    "firewall_rules[14]: zone-wide allow corp-lan->mgmt ports [22] (wildcard on both ends)",
+    "firewall_rules[21]: zone-wide allow dev-lan->dmz ports [80] (wildcard on both ends)",
+    "firewall_rules[22]: zone-wide allow dev-lan->internet ports [80, 443] (wildcard on both ends)",
+    "firewall_rules[23]: zone-wide allow mgmt->server-lan ports [22, 443] (wildcard on both ends)",
+    "firewall_rules[24]: zone-wide allow mgmt->db-zone ports [22, 5432, 3306] (wildcard on both ends)",
+    "firewall_rules[25]: zone-wide allow mgmt->corp-lan ports [22, 3389, 445] (wildcard on both ends)",
+    "firewall_rules[26]: zone-wide allow mgmt->dev-lan ports [22] (wildcard on both ends)",
+    "trust T8 H13->H26 (domain-admin) has no supporting firewall rule - treated as authoritative (e.g. management-plane / AD channel)"
+  ]
+}

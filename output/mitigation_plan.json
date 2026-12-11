@@ -1,0 +1,488 @@
+{
+  "baseline": {
+    "objective": 17.347700952782656,
+    "per_goal": {
+      "G1": 1.9815070433264155,
+      "G2": 9.035547187725653,
+      "G3": 6.330646721730588
+    },
+    "compromisable_hosts": 19,
+    "paths": {
+      "S1/G1": 42,
+      "S1/G2": 6,
+      "S1/G3": 15,
+      "S2/G1": 11,
+      "S2/G2": 1,
+      "S2/G3": 2
+    }
+  },
+  "budgets": {
+    "30": {
+      "budget": 74010.0,
+      "greedy": {
+        "mitigations": [
+          "M07",
+          "M09",
+          "M17"
+        ],
+        "spent": 18500,
+        "objective": 0.0,
+        "per_goal": {
+          "G1": 0.0,
+          "G2": 0.0,
+          "G3": 0.0
+        },
+        "compromisable_hosts": 15,
+        "surviving_paths": 0,
+        "paths": {
+          "S1/G1": 0,
+          "S1/G2": 0,
+          "S1/G3": 0,
+          "S2/G1": 0,
+          "S2/G2": 0,
+          "S2/G3": 0
+        }
+      },
+      "cvss_first": {
+        "mitigations": [
+          "M01",
+          "M02",
+          "M03",
+          "M04",
+          "M05",
+          "M06",
+          "M07",
+          "M09",
+          "M15"
+        ],
+        "spent": 74000,
+        "objective": 4.5026,
+        "per_goal": {
+          "G1": 0.0,
+          "G2": 0.0,
+          "G3": 4.5026
+        },
+        "compromisable_hosts": 10,
+        "surviving_paths": 1,
+        "paths": {
+          "S1/G1": 0,
+          "S1/G2": 0,
+          "S1/G3": 0,
+          "S2/G1": 0,
+          "S2/G2": 0,
+          "S2/G3": 1
+        }
+      },
+      "exact_min_cost": {
+        "mitigations": [
+          "M07",
+          "M09",
+          "M17"
+        ],
+        "spent": 18500,
+        "objective": 0.0,
+        "per_goal": {
+          "G1": 0.0,
+          "G2": 0.0,
+          "G3": 0.0
+        },
+        "compromisable_hosts": 15,
+        "surviving_paths": 0,
+        "paths": {
+          "S1/G1": 0,
+          "S1/G2": 0,
+          "S1/G3": 0,
+          "S2/G1": 0,
+          "S2/G2": 0,
+          "S2/G3": 0
+        }
+      },
+      "exact_hardened": {
+        "mitigations": [
+          "M01",
+          "M02",
+          "M03",
+          "M04",
+          "M05",
+          "M06",
+          "M07",
+          "M12",
+          "M15",
+          "M16",
+          "M17"
+        ],
+        "spent": 69700,
+        "objective": 0.0,
+        "per_goal": {
+          "G1": 0.0,
+          "G2": 0.0,
+          "G3": 0.0
+        },
+        "compromisable_hosts": 4,
+        "surviving_paths": 0,
+        "paths": {
+          "S1/G1": 0,
+          "S1/G2": 0,
+          "S1/G3": 0,
+          "S2/G1": 0,
+          "S2/G2": 0,
+          "S2/G3": 0
+        }
+      }
+    },
+    "60": {
+      "budget": 148020.0,
+      "greedy": {
+        "mitigations": [
+          "M07",
+          "M09",
+          "M17"
+        ],
+        "spent": 18500,
+        "objective": 0.0,
+        "per_goal": {
+          "G1": 0.0,
+          "G2": 0.0,
+          "G3": 0.0
+        },
+        "compromisable_hosts": 15,
+        "surviving_paths": 0,
+        "paths": {
+          "S1/G1": 0,
+          "S1/G2": 0,
+          "S1/G3": 0,
+          "S2/G1": 0,
+          "S2/G2": 0,
+          "S2/G3": 0
+        }
+      },
+      "cvss_first": {
+        "mitigations": [
+          "M01",
+          "M02",
+          "M03",
+          "M04",
+          "M05",
+          "M06",
+          "M07",
+          "M08",
+          "M09",
+          "M15"
+        ],
+        "spent": 82000,
+        "objective": 4.5026,
+        "per_goal": {
+          "G1": 0.0,
+          "G2": 0.0,
+          "G3": 4.5026
+        },
+        "compromisable_hosts": 10,
+        "surviving_paths": 1,
+        "paths": {
+          "S1/G1": 0,
+          "S1/G2": 0,
+          "S1/G3": 0,
+          "S2/G1": 0,
+          "S2/G2": 0,
+          "S2/G3": 1
+        }
+      },
+      "exact_min_cost": {
+        "mitigations": [
+          "M07",
+          "M09",
+          "M17"
+        ],
+        "spent": 18500,
+        "objective": 0.0,
+        "per_goal": {
+          "G1": 0.0,
+          "G2": 0.0,
+          "G3": 0.0
+        },
+        "compromisable_hosts": 15,
+        "surviving_paths": 0,
+        "paths": {
+          "S1/G1": 0,
+          "S1/G2": 0,
+          "S1/G3": 0,
+          "S2/G1": 0,
+          "S2/G2": 0,
+          "S2/G3": 0
+        }
+      },
+      "exact_hardened": {
+        "mitigations": [
+          "M01",
+          "M02",
+          "M03",
+          "M04",
+          "M05",
+          "M06",
+          "M07",
+          "M12",
+          "M15",
+          "M16",
+          "M17"
+        ],
+        "spent": 69700,
+        "objective": 0.0,
+        "per_goal": {
+          "G1": 0.0,
+          "G2": 0.0,
+          "G3": 0.0
+        },
+        "compromisable_hosts": 4,
+        "surviving_paths": 0,
+        "paths": {
+          "S1/G1": 0,
+          "S1/G2": 0,
+          "S1/G3": 0,
+          "S2/G1": 0,
+          "S2/G2": 0,
+          "S2/G3": 0
+        }
+      }
+    }
+  },
+  "critical_enablers_top10": [
+    {
+      "type": "vuln",
+      "id": "CVE-2016-5195@H20",
+      "paths": 53,
+      "pct": 68.8
+    },
+    {
+      "type": "vuln",
+      "id": "CVE-2020-1472@H13",
+      "paths": 41,
+      "pct": 53.2
+    },
+    {
+      "type": "rule#2",
+      "id": "443",
+      "paths": 36,
+      "pct": 46.8
+    },
+    {
+      "type": "vuln",
+      "id": "CVE-2019-11510@H04",
+      "paths": 36,
+      "pct": 46.8
+    },
+    {
+      "type": "vuln",
+      "id": "CVE-2012-2122@H20",
+      "paths": 35,
+      "pct": 45.5
+    },
+    {
+      "type": "rule#24",
+      "id": "3306",
+      "paths": 27,
+      "pct": 35.1
+    },
+    {
+      "type": "rule#11",
+      "id": "445",
+      "paths": 24,
+      "pct": 31.2
+    },
+    {
+      "type": "rule#10",
+      "id": "445",
+      "paths": 24,
+      "pct": 31.2
+    },
+    {
+      "type": "misc",
+      "id": "MC2",
+      "paths": 22,
+      "pct": 28.6
+    },
+    {
+      "type": "rule#14",
+      "id": "22",
+      "paths": 19,
+      "pct": 24.7
+    }
+  ],
+  "single_mitigations": [
+    {
+      "id": "M01",
+      "name": "Patch Apache httpd on H01",
+      "cost": 4000,
+      "objective": 17.348,
+      "reduction": 0.0,
+      "reduction_per_k_eur": 0.0,
+      "paths_after": 71,
+      "hosts_after": 18
+    },
+    {
+      "id": "M02",
+      "name": "Patch Exchange on H03",
+      "cost": 9000,
+      "objective": 17.348,
+      "reduction": 0.0,
+      "reduction_per_k_eur": 0.0,
+      "paths_after": 66,
+      "hosts_after": 18
+    },
+    {
+      "id": "M03",
+      "name": "Patch Pulse Secure on H04",
+      "cost": 6000,
+      "objective": 17.348,
+      "reduction": 0.0,
+      "reduction_per_k_eur": 0.0,
+      "paths_after": 41,
+      "hosts_after": 18
+    },
+    {
+      "id": "M04",
+      "name": "Retire vsftpd, move to SFTP on H05",
+      "cost": 3000,
+      "objective": 17.348,
+      "reduction": 0.0,
+      "reduction_per_k_eur": 0.0,
+      "paths_after": 77,
+      "hosts_after": 18
+    },
+    {
+      "id": "M05",
+      "name": "Patch Windows 7 workstations (upgrade to Windows 10)",
+      "cost": 25000,
+      "objective": 17.348,
+      "reduction": 0.0,
+      "reduction_per_k_eur": 0.0,
+      "paths_after": 46,
+      "hosts_after": 17
+    },
+    {
+      "id": "M06",
+      "name": "Patch Struts on H17",
+      "cost": 5000,
+      "objective": 17.126,
+      "reduction": 0.222,
+      "reduction_per_k_eur": 0.044,
+      "paths_after": 73,
+      "hosts_after": 19
+    },
+    {
+      "id": "M07",
+      "name": "Patch Zerologon and enforce secure channel on H13",
+      "cost": 3000,
+      "objective": 6.484,
+      "reduction": 10.864,
+      "reduction_per_k_eur": 3.621,
+      "paths_after": 36,
+      "hosts_after": 18
+    },
+    {
+      "id": "M08",
+      "name": "Patch Linux local privilege escalations (polkit, sudo) fleet-wide",
+      "cost": 8000,
+      "objective": 17.348,
+      "reduction": 0.0,
+      "reduction_per_k_eur": 0.0,
+      "paths_after": 77,
+      "hosts_after": 19
+    },
+    {
+      "id": "M09",
+      "name": "Upgrade MySQL and kernel on H20",
+      "cost": 15000,
+      "objective": 15.366,
+      "reduction": 1.982,
+      "reduction_per_k_eur": 0.132,
+      "paths_after": 24,
+      "hosts_after": 19
+    },
+    {
+      "id": "M10",
+      "name": "Block direct DMZ to DB flow (H01 to H20), route via application tier",
+      "cost": 12000,
+      "objective": 17.348,
+      "reduction": 0.0,
+      "reduction_per_k_eur": 0.0,
+      "paths_after": 77,
+      "hosts_after": 19
+    },
+    {
+      "id": "M11",
+      "name": "Segment corp-lan from server-lan (allow only AD and file services)",
+      "cost": 30000,
+      "objective": 17.157,
+      "reduction": 0.191,
+      "reduction_per_k_eur": 0.006,
+      "paths_after": 83,
+      "hosts_after": 19
+    },
+    {
+      "id": "M12",
+      "name": "Remove cached domain-admin credentials from H11 (tiered admin model, LAPS)",
+      "cost": 10000,
+      "objective": 17.126,
+      "reduction": 0.222,
+      "reduction_per_k_eur": 0.022,
+      "paths_after": 71,
+      "hosts_after": 19
+    },
+    {
+      "id": "M13",
+      "name": "Restrict VPN pool: block H04 to corp-lan except required ports",
+      "cost": 7000,
+      "objective": 17.348,
+      "reduction": 0.0,
+      "reduction_per_k_eur": 0.0,
+      "paths_after": 41,
+      "hosts_after": 19
+    },
+    {
+      "id": "M14",
+      "name": "Deploy EDR on all servers (halves exploit success: x2 mean time to attack)",
+      "cost": 45000,
+      "objective": 16.083,
+      "reduction": 1.264,
+      "reduction_per_k_eur": 0.028,
+      "paths_after": 77,
+      "hosts_after": 19
+    },
+    {
+      "id": "M15",
+      "name": "Patch Grafana and Confluence",
+      "cost": 4000,
+      "objective": 17.348,
+      "reduction": 0.0,
+      "reduction_per_k_eur": 0.0,
+      "paths_after": 50,
+      "hosts_after": 17
+    },
+    {
+      "id": "M16",
+      "name": "Rotate default printer password",
+      "cost": 200,
+      "objective": 17.348,
+      "reduction": 0.0,
+      "reduction_per_k_eur": 0.0,
+      "paths_after": 77,
+      "hosts_after": 18
+    },
+    {
+      "id": "M17",
+      "name": "Disable SSH password login and enable lockout on H26",
+      "cost": 500,
+      "objective": 17.348,
+      "reduction": 0.0,
+      "reduction_per_k_eur": 0.0,
+      "paths_after": 55,
+      "hosts_after": 19
+    }
+  ],
+  "m18_ids_note": "M18 (detect-only IDS, EUR 60,000) has no effect on path feasibility or risk; excluded.",
+  "all_mitigations_applied": {
+    "objective": 0.0,
+    "paths": 0,
+    "compromisable_hosts": 4
+  }
+}

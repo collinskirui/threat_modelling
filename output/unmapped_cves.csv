@@ -1,0 +1,17 @@
+cve,cwe,reason
+CVE-2011-2523,CWE-78,hop3: CAPEC-108 carries no ATT&CK mapping; hop3: CAPEC-15 carries no ATT&CK mapping; hop3: CAPEC-43 carries no ATT&CK mapping; hop3: CAPEC-6 carries no ATT&CK mapping; hop3: CAPEC-88 carries no ATT&CK mapping
+CVE-2016-5195,CWE-362,hop3: CAPEC-26 carries no ATT&CK mapping; hop3: CAPEC-29 carries no ATT&CK mapping
+CVE-2017-0144,NVD-CWE-noinfo,hop1: NVD gives no concrete CWE (NVD-CWE-noinfo)
+CVE-2017-5638,CWE-755,hop2: CWE-755 has no related CAPEC pattern
+CVE-2018-15473,CWE-362,hop3: CAPEC-26 carries no ATT&CK mapping; hop3: CAPEC-29 carries no ATT&CK mapping
+CVE-2019-0708,CWE-416,hop2: CWE-416 has no related CAPEC pattern
+CVE-2019-11510,CWE-22,hop3: CAPEC-126 carries no ATT&CK mapping; hop3: CAPEC-64 carries no ATT&CK mapping; hop3: CAPEC-76 carries no ATT&CK mapping; hop3: CAPEC-78 carries no ATT&CK mapping; hop3: CAPEC-79 carries no ATT&CK mapping
+CVE-2020-1472,NVD-CWE-noinfo,hop1: NVD gives no concrete CWE (NVD-CWE-noinfo)
+CVE-2021-26855,CWE-918,hop3: CAPEC-664 carries no ATT&CK mapping
+CVE-2021-3156,CWE-193,hop2: CWE-193 has no related CAPEC pattern
+CVE-2021-34527,NVD-CWE-noinfo,hop1: NVD gives no concrete CWE (NVD-CWE-noinfo)
+CVE-2021-4034,CWE-787;CWE-125,hop2: CWE-787 has no related CAPEC pattern; hop3: CAPEC-540 carries no ATT&CK mapping
+CVE-2021-41773,CWE-22,hop3: CAPEC-126 carries no ATT&CK mapping; hop3: CAPEC-64 carries no ATT&CK mapping; hop3: CAPEC-76 carries no ATT&CK mapping; hop3: CAPEC-78 carries no ATT&CK mapping; hop3: CAPEC-79 carries no ATT&CK mapping
+CVE-2021-43798,CWE-22,hop3: CAPEC-126 carries no ATT&CK mapping; hop3: CAPEC-64 carries no ATT&CK mapping; hop3: CAPEC-76 carries no ATT&CK mapping; hop3: CAPEC-78 carries no ATT&CK mapping; hop3: CAPEC-79 carries no ATT&CK mapping
+CVE-2022-0847,CWE-665,hop3: CAPEC-26 carries no ATT&CK mapping; hop3: CAPEC-29 carries no ATT&CK mapping
+CVE-2022-26134,CWE-917,hop2: CWE-917 has no related CAPEC pattern

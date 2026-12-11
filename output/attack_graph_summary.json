@@ -1,0 +1,120 @@
+{
+  "edges": 196,
+  "states_reachable": 26,
+  "tau_hours": 168.0,
+  "irredundant_path_counts": {
+    "S1/G1": {
+      "paths": 42,
+      "seconds": 0.0,
+      "truncated": false
+    },
+    "S1/G2": {
+      "paths": 6,
+      "seconds": 0.0,
+      "truncated": false
+    },
+    "S1/G3": {
+      "paths": 15,
+      "seconds": 0.0,
+      "truncated": false
+    },
+    "S2/G1": {
+      "paths": 11,
+      "seconds": 0.0,
+      "truncated": false
+    },
+    "S2/G2": {
+      "paths": 1,
+      "seconds": 0.0,
+      "truncated": false
+    },
+    "S2/G3": {
+      "paths": 2,
+      "seconds": 0.0,
+      "truncated": false
+    }
+  },
+  "unrestricted_simple_paths": {
+    "max_len_6": {
+      "paths": 13143,
+      "seconds": 0.31
+    },
+    "max_len_8": {
+      "paths": 223106,
+      "seconds": 5.99
+    }
+  },
+  "total_seconds": 0.0,
+  "target_risk_per_goal": {
+    "G1": 1.982,
+    "G2": 9.036,
+    "G3": 6.331
+  },
+  "target_risk_overall": 9.036,
+  "best_path_per_scenario_goal": {
+    "S1/G1": {
+      "risk": 1.79,
+      "likelihood": 0.219,
+      "mtao_h": 33.9,
+      "path": "INTERNET -> [CVE-2021-41773@H01] H01(user) -> [CVE-2017-5638@H17] H17(user) -> [T9:db-credentials-in-config] H20(user) -> [CVE-2016-5195@H20] H20(root)"
+    },
+    "S1/G2": {
+      "risk": 8.164,
+      "likelihood": 0.902,
+      "mtao_h": 16.8,
+      "path": "INTERNET -> [CVE-2021-26855@H03] H03(root) -> [CVE-2020-1472@H13] H13(root)"
+    },
+    "S1/G3": {
+      "risk": 5.72,
+      "likelihood": 0.658,
+      "mtao_h": 23.5,
+      "path": "INTERNET -> [CVE-2021-26855@H03] H03(root) -> [CVE-2020-1472@H13] H13(root) -> [T8:domain-admin] H26(root) -> [T1:ssh-key] H18(user) -> [T3:backup-agent-credentials] H21(user)"
+    },
+    "S2/G1": {
+      "risk": 1.982,
+      "likelihood": 0.231,
+      "mtao_h": 25.5,
+      "path": "H10(user) -> [CVE-2017-5638@H17] H17(user) -> [T9:db-credentials-in-config] H20(user) -> [CVE-2016-5195@H20] H20(root)"
+    },
+    "S2/G2": {
+      "risk": 9.036,
+      "likelihood": 0.95,
+      "mtao_h": 8.4,
+      "path": "H10(user) -> [CVE-2020-1472@H13] H13(root)"
+    },
+    "S2/G3": {
+      "risk": 6.331,
+      "likelihood": 0.693,
+      "mtao_h": 15.1,
+      "path": "H10(user) -> [CVE-2020-1472@H13] H13(root) -> [T8:domain-admin] H26(root) -> [T1:ssh-key] H18(user) -> [T3:backup-agent-credentials] H21(user)"
+    }
+  },
+  "latent_cves": [
+    "H09:CVE-2021-4034",
+    "H11:CVE-2021-3156",
+    "H23:CVE-2022-22965",
+    "H24:CVE-2018-7600",
+    "H25:CVE-2021-3156",
+    "H26:CVE-2018-15473"
+  ],
+  "top3": [
+    {
+      "rank": 1,
+      "scope": "S2/G2",
+      "risk": 9.036,
+      "path": "H10(user) -> [CVE-2020-1472@H13] H13(root)"
+    },
+    {
+      "rank": 2,
+      "scope": "S1/G2",
+      "risk": 8.164,
+      "path": "INTERNET -> [CVE-2021-26855@H03] H03(root) -> [CVE-2020-1472@H13] H13(root)"
+    },
+    {
+      "rank": 3,
+      "scope": "S1/G2",
+      "risk": 8.164,
+      "path": "INTERNET -> [CVE-2022-26134@H15] H15(user) -> [CVE-2020-1472@H13] H13(root)"
+    }
+  ]
+}

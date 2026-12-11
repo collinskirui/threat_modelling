@@ -1,485 +1,391 @@
-#!/usr/bin/env python3
+"""AG - attack-graph generation, path enumeration and risk (MulVAL/MultiGraph style).
+
+State = (host, privilege). Edges = exploit / misconfiguration / trust transitions, each with
+preconditions (reachability, privilege) and postcondition (privilege gained).
+Usage: python script/ag.py data/network.json --out output
 """
-AG (Task 4): Multi-step Privilege-State Attack Graph Generator & Risk Engine.
-Methodology:
-- State space: (host_id, privilege_level) where privilege_level in {"user", "root"}, plus entry states.
-- Pre- and post-conditions derived from CVSS v3.1 metrics (AV, PR, Impact), misconfigurations,
-  and trust relations (T1..T9).
-- Path enumeration via bounded simple-path search (max_depth=8) from attacker entry states (S1, S2)
-  to each attacker goal (G1, G2, G3).
-- Risk metrics:
-  * Step exploitability probability p_e derived from CVSS v3.1 Base/Exploitability.
-  * Mean Time to Attack Objective (MTAO): sum of expected step durations t_e (in hours),
-    scaled by active EDR factor (e.g., M14 x2.0).
-  * Path Likelihood L(P) = prod_{e in P} p_e * exp(-MTAO / T_horizon), T_horizon = 168h (7 days).
-  * Goal Impact I(G): 100 for root compromise of criticality-5 crown jewel (G1, G2);
-    75 for user read compromise of criticality-5 finance DB (G3).
-  * Path Risk R(P) = L(P) * I(G); Target Risk R(G) = max_{P -> G} R(P).
-"""
-import json
-import math
-import os
-import time
-import pandas as pd
-import networkx as nx
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
-import matplotlib.patches as mpatches
+import argparse, heapq, json, math, os, sys, time
+from collections import defaultdict
+sys.path.insert(0, os.path.dirname(__file__))
+from loader import load_network, build_reachability, ModelError, _flow_matches
+
+PRIV = {"none": 0, "user": 1, "root": 2}
+TAU_H = 168.0          # defender response window (hours): assumption A5
+BASE_EFFORT_H = {"remote": 8.0, "local": 4.0, "trust": 2.0, "default-cred": 1.0, "bruteforce": 24.0}
+W = {"AV": {"N": .85, "A": .62, "L": .55, "P": .2}, "AC": {"L": .77, "H": .44},
+     "UI": {"N": .85, "R": .62}, "CIA": {"H": .56, "L": .22, "N": 0}}
 
 
-PRIV_RANK = {"none": 0, "user": 1, "root": 2}
+def parse_vector(v):
+    return dict(x.split(":") for x in v.split("/"))
 
 
-def build_attack_graph(
-    data: dict,
-    reachability_G: nx.DiGraph,
-    intel_path: str = "data/threat_intel_snapshot.json",
-    active_mitigations: list | None = None,
-) -> tuple[nx.DiGraph, dict]:
-    """
-    Construct the privilege-state Attack Graph after applying any active mitigations.
-    Returns (AG_DiGraph, effective_params).
-    """
-    with open(intel_path, "r", encoding="utf-8") as f:
-        intel = json.load(f)
+def cvss31(v):
+    """CVSS v3.1 base score and exploitability sub-score from a vector (FIRST specification)."""
+    m = parse_vector(v)
+    ch = m["S"] == "C"
+    pr = {"N": .85, "L": .68 if ch else .62, "H": .5 if ch else .27}[m["PR"]]
+    expl = 8.22 * W["AV"][m["AV"]] * W["AC"][m["AC"]] * pr * W["UI"][m["UI"]]
+    iss = 1 - (1 - W["CIA"][m["C"]]) * (1 - W["CIA"][m["I"]]) * (1 - W["CIA"][m["A"]])
+    imp = 7.52 * (iss - .029) - 3.25 * (iss - .02) ** 15 if ch else 6.42 * iss
+    ru = lambda x: math.ceil(x * 10 - 1e-9) / 10
+    base = 0.0 if imp <= 0 else ru(min(1.08 * (imp + expl), 10)) if ch else ru(min(imp + expl, 10))
+    return base, expl
 
-    active_mitigations = set(active_mitigations or [])
-    mit_lookup = {m["id"]: m for m in data["mitigations"]}
 
-    # Determine patched (host, cve), fixed misconfigs, blocked flows, removed trusts, and time scaling
-    patched_vulns = set()
-    fixed_mcs = set()
-    blocked_flows = set()  # (src_or_zone, dst_or_zone, port)
-    removed_trusts = set()
-    time_scale = 1.0
+class Edge:
+    __slots__ = ("src", "dst", "kind", "label", "p", "t", "enablers", "mit_bits")
 
-    for mid in active_mitigations:
-        if mid not in mit_lookup:
-            continue
-        m = mit_lookup[mid]
-        mtype = m["type"]
-        if mtype == "patch":
-            for h_id, cve_id in m.get("targets", []):
-                patched_vulns.add((h_id, cve_id))
-        elif mtype == "fix_misconfig":
-            for mc_id in m.get("targets", []):
-                fixed_mcs.add(mc_id)
-        elif mtype == "block_flow":
-            for s, d, p in m.get("flows", []):
-                blocked_flows.add((s, d, int(p)))
-        elif mtype == "remove_trust":
-            for tid in m.get("trusts", []):
-                removed_trusts.add(tid)
-        elif mtype == "scale_time":
-            time_scale *= float(m.get("factor", 1.0))
+    def __init__(self, src, dst, kind, label, p, t, enablers):
+        self.src, self.dst, self.kind, self.label, self.p, self.t, self.enablers = src, dst, kind, label, p, t, enablers
+        self.mit_bits = 0
 
-    hosts = {h["id"]: h for h in data["network"]["hosts"]}
 
-    def is_port_allowed(src: str, dst: str, port: int) -> bool:
-        if not reachability_G.has_edge(src, dst):
-            return False
-        if port not in reachability_G[src][dst]["ports"]:
-            return False
-        src_z = "internet" if src == "INTERNET" else hosts[src]["zone"]
-        dst_z = "internet" if dst == "INTERNET" else hosts[dst]["zone"]
-        for bs, bd, bp in blocked_flows:
-            if bp == port:
-                src_match = (bs == src) or (bs == src_z)
-                dst_match = (bd == dst) or (bd == dst_z)
-                if src_match and dst_match:
-                    return False
-        return True
+def load_catalog(path):
+    c = json.load(open(path))
+    return {k: v for k, v in c.items() if not k.startswith("_")}
 
-    AG = nx.DiGraph()
-    # Add scenario entry nodes
-    for sc in data["attacker_scenarios"]:
-        sid = f"ENTRY:{sc['id']}"
-        AG.add_node(sid, kind="entry", label=f"{sc['id']}\n{sc['name']}", zone=sc.get("entry_zone", "corp-lan"))
 
-    # Add host privilege nodes
+def build_edges(d, catalog, reach):
+    """Generate every transition. Source state = minimum privilege needed (root implies user)."""
+    net = d["network"]
+    hosts = {h["id"]: h for h in net["hosts"]}
+    edges = []
+
+    def prov(a, b, port):
+        return reach.get((a, b), {}).get(port, [])
+
+    def attackers(hid, port, need_foothold):
+        """Network positions able to talk to hid:port. INTERNET only if no foothold is required."""
+        out = []
+        for a in (["INTERNET"] if not need_foothold else []) + list(hosts):
+            if a != hid and prov(a, hid, port):
+                out.append(a)
+        return out
+
+    def src_state(a):
+        return ("INTERNET", "none") if a == "INTERNET" else (a, "user")
+
     for hid, h in hosts.items():
-        for priv in ("user", "root"):
-            nid = f"{hid}:{priv}"
-            AG.add_node(nid, kind="state", host=hid, priv=priv, zone=h["zone"],
-                        label=f"{hid} ({h['name']})\n[{priv}]", criticality=h["criticality"])
-
-    # Helper to compute step probability and base time (hours) from CVSS v3.1
-    def vuln_metrics(cvss: float, is_local: bool = False):
-        # Exploitability probability bounded in [0.35, 0.95]
-        p = min(0.95, max(0.35, (cvss / 10.0) * 0.92))
-        # Base mean time in hours: CVSS 10 -> 1.5h, CVSS 7.5 -> 6.0h, CVSS 5.3 -> 18.0h
-        base_hours = round(max(1.0, (10.5 - cvss) * 2.2), 2)
-        if is_local:
-            base_hours = round(base_hours * 0.75, 2)
-        return round(p, 4), round(base_hours * time_scale, 2)
-
-    # 1. Remote Vulnerability Exploitation Transitions
-    # Precondition: attacker has at least 'user' on src (or ENTRY:S1 at INTERNET), and port is allowed src -> dst
-    for hid, h in hosts.items():
-        svc_ports = {s["name"]: s["port"] for s in h["services"]}
-        # Default highest account privilege on host if exploited
-        host_max_priv = "root" if any(a["privilege"] == "root" for a in h["accounts"]) else "user"
-
-        for v in h.get("vulnerabilities", []):
-            cve = v["cve"]
-            if (hid, cve) in patched_vulns:
-                continue
-            meta = intel["cves"][cve]
-            vec = meta["vector"]
-            cvss = meta["cvss_v3"]
-            svc = v["service"]
-            port = svc_ports.get(svc, 0)
-
-            if "AV:N" in vec and port > 0:
-                # Information-only CVEs (like CVE-2018-15473 user enum) do not grant shell execution
-                if "I:N/A:N" in vec and cve == "CVE-2018-15473":
-                    continue
-                # Determine post-condition privilege
-                # RCE on root-owned service (Exchange SYSTEM, Pulse root, Zerologon Netlogon) or S:C -> root
-                if host_max_priv == "root" or cve in ("CVE-2020-1472", "CVE-2017-0144", "CVE-2019-0708", "CVE-2021-34527", "CVE-2017-7494"):
-                    post_priv = "root"
-                else:
-                    post_priv = "user"
-
-                p_step, t_step = vuln_metrics(cvss, is_local=False)
-
-                # From INTERNET (S1)
-                if is_port_allowed("INTERNET", hid, port):
-                    AG.add_edge(
-                        "ENTRY:S1", f"{hid}:{post_priv}",
-                        mechanism=f"Exploit {cve} ({svc}:{port})",
-                        cve=cve, prob=p_step, hours=t_step
-                    )
-
-                # From any compromised host u
-                for uid in hosts:
-                    if uid == hid:
-                        continue
-                    if is_port_allowed(uid, hid, port):
-                        for upriv in ("user", "root"):
-                            AG.add_edge(
-                                f"{uid}:{upriv}", f"{hid}:{post_priv}",
-                                mechanism=f"Exploit {cve} ({svc}:{port})",
-                                cve=cve, prob=p_step, hours=t_step
-                            )
-
-            elif "AV:L" in vec or port == 0:
-                # Local Privilege Escalation: user -> root on same host
-                p_step, t_step = vuln_metrics(cvss, is_local=True)
-                AG.add_edge(
-                    f"{hid}:user", f"{hid}:root",
-                    mechanism=f"Local PrivEsc {cve} ({svc})",
-                    cve=cve, prob=p_step, hours=t_step
-                )
-
-    # 2. Misconfiguration Transitions (MC1, MC2)
-    for hid, h in hosts.items():
-        svc_ports = {s["name"]: s["port"] for s in h["services"]}
+        for v in h["vulnerabilities"]:
+            cvss = catalog[v["cve"]]["vector"]
+            m = parse_vector(cvss)
+            _, expl = cvss31(cvss)
+            port = next(s["port"] for s in h["services"] if s["name"] == v["service"])
+            if m["C"] == "L" and m["I"] == "N" and m["A"] == "N":
+                continue                                    # R0: information-only, threat but no privilege edge
+            p = min(0.95, expl / 3.887)                     # R5: step success probability from CVSS exploitability
+            en = ("vuln", hid, v["cve"])
+            lab = f"{v['cve']}@{hid}"
+            if m["AV"] == "L":                              # R1: local -> needs user on the same host
+                edges.append(Edge((hid, "user"), (hid, "root"), "local", lab, p, BASE_EFFORT_H["local"] / p, [en]))
+            elif m["PR"] != "N":                            # R1b: remote but authenticated (PrintNightmare)
+                edges.append(Edge((hid, "user"), (hid, "root"), "local", lab, p, BASE_EFFORT_H["local"] / p, [en]))
+                for a in attackers(hid, port, True):
+                    edges.append(Edge(src_state(a), (hid, "root"), "remote", lab, p,
+                                      BASE_EFFORT_H["remote"] / p, [en, ("reach", a, hid, port)]))
+            else:                                           # network, unauthenticated
+                if m["C"] == "H" and m["I"] == "H":         # R2: code execution as the service account
+                    gained = max((a["privilege"] for a in h["accounts"]), key=lambda x: PRIV[x])
+                else:                                       # R4: read-only -> credential/session harvest
+                    gained = "user"
+                for a in attackers(hid, port, False):
+                    edges.append(Edge(src_state(a), (hid, gained), "remote", lab, p,
+                                      BASE_EFFORT_H["remote"] / p, [en, ("reach", a, hid, port)]))
+    for hid, h in hosts.items():                            # non-CVE weaknesses (CAPEC-style)
         for mc in h.get("misconfigurations", []):
-            mc_id = mc["id"]
-            if mc_id in fixed_mcs:
-                continue
-            port = svc_ports.get(mc["service"], 80)
-            post_priv = mc["grants"]
-            p_step, t_step = (0.85, round(2.0 * time_scale, 2)) if mc_id == "MC1" else (0.70, round(6.0 * time_scale, 2))
-            for uid in hosts:
-                if uid == hid:
-                    continue
-                if is_port_allowed(uid, hid, port):
-                    for upriv in ("user", "root"):
-                        AG.add_edge(
-                            f"{uid}:{upriv}", f"{hid}:{post_priv}",
-                            mechanism=f"Misconfig {mc_id} ({mc['service']}:{port})",
-                            cve=mc_id, prob=p_step, hours=t_step
-                        )
+            port = next(s["port"] for s in h["services"] if s["name"] == mc["service"])
+            if "password" in mc["description"].lower():
+                kind, eff, p = "bruteforce", BASE_EFFORT_H["bruteforce"], 0.7
+            else:
+                kind, eff, p = "default-cred", BASE_EFFORT_H["default-cred"], 0.95
+            for a in attackers(hid, port, False):
+                edges.append(Edge(src_state(a), (hid, mc["grants"]), "misconfig", f"{mc['id']}@{hid}", p, eff / p,
+                                  [("misc", mc["id"]), ("reach", a, hid, port)]))
+    for t in net["trust_relations"]:                        # credentials / keys / tokens: authoritative edges
+        need = "root" if "root" in t.get("requires", "") else "user"
+        edges.append(Edge((t["from_host"], need), (t["to_host"], t["grants"]), "trust",
+                          f"{t['id']}:{t['type']}", 0.9, BASE_EFFORT_H["trust"] / 0.9, [("trust", t["id"])]))
+    return edges
 
-    # 3. Trust Relation Lateral Movement Transitions (T1..T9)
-    trust_ports = {
-        "ssh-key": 22,
-        "backup-agent-credentials": 22,
-        "ci-deploy-key": 22,
-        "runner-token": 443,
-        "cached-domain-admin-credentials": 445,
-        "domain-admin": 445,
-        "db-credentials-in-config": 3306,
-    }
-    for tr in data["network"]["trust_relations"]:
-        tid = tr["id"]
-        if tid in removed_trusts:
+
+def adjacency(edges):
+    adj = defaultdict(list)
+    for e in edges:
+        adj[e.src].append(e)
+        if e.src[1] == "user" and e.src[0] != "INTERNET":
+            adj[(e.src[0], "root")].append(e)               # a root state satisfies user-level preconditions
+    return adj
+
+
+def edge_alive(e, d, removed):
+    """removed = dict with sets: vulns{(h,cve)}, trusts{id}, miscs{id}, blocked{(rule_idx,port)}."""
+    for en in e.enablers:
+        if en[0] == "vuln" and (en[1], en[2]) in removed["vulns"]:
+            return False
+        if en[0] == "trust" and en[1] in removed["trusts"]:
+            return False
+        if en[0] == "misc" and en[1] in removed["miscs"]:
+            return False
+    return True
+
+
+def reach_alive(e, reach, removed):
+    for en in e.enablers:
+        if en[0] == "reach":
+            _, a, b, port = en
+            prov = reach.get((a, b), {}).get(port, [])
+            alive = [q for q in prov if not (q[0] == "rule" and (q[1], port) in removed["blocked"])
+                     and not (q[0] == "relay" and (q[2], port) in removed["blocked"])]
+            if not alive:
+                return False
+    return True
+
+
+def node_of(s):
+    return "INTERNET" if s[0] == "INTERNET" else f"{s[0]}({s[1]})"
+
+
+def solve(edges, starts, goals, time_scale=1.0):
+    """Max-risk path per goal = Dijkstra with cost = -ln(p) + t/TAU (risk = impact*exp(-cost)). Exact because
+    path likelihood is multiplicative and the exp(-MTAO/TAU) window term is additive in the exponent."""
+    adj = adjacency(edges)
+    best, prev, pq = {}, {}, []
+    for s0 in starts:
+        best[s0] = 0.0
+        heapq.heappush(pq, (0.0, s0))
+    while pq:
+        c, u = heapq.heappop(pq)
+        if c > best.get(u, 1e99):
             continue
-        u = tr["from_host"]
-        v = tr["to_host"]
-        post_priv = tr["grants"]
-        req = tr.get("requires", "user on source")
-        req_privs = ("root",) if "root" in req else ("user", "root")
-        port = trust_ports.get(tr["type"], 22)
-
-        # Trust edge requires network reachability on the corresponding service port
-        if is_port_allowed(u, v, port):
-            p_step = 0.92
-            t_step = round(1.5 * time_scale, 2)
-            for upriv in req_privs:
-                AG.add_edge(
-                    f"{u}:{upriv}", f"{v}:{post_priv}",
-                    mechanism=f"Trust {tid} ({tr['type']})",
-                    cve=tid, prob=p_step, hours=t_step
-                )
-
-    # 4. Scenario S2 Entry Edge (Phished insider on H10 with user privilege)
-    for sc in data["attacker_scenarios"]:
-        if sc["id"] == "S2":
-            AG.add_edge(
-                "ENTRY:S2", f"{sc['entry_host']}:{sc['initial_privilege']}",
-                mechanism="Phished Insider Initial Foothold",
-                cve="S2-PHISH", prob=1.0, hours=0.5
-            )
-
-    # Natural privilege dominance: root on host h implies user on host h (0-cost internal downgrade if needed)
-    for hid in hosts:
-        AG.add_edge(f"{hid}:root", f"{hid}:user", mechanism="Privilege Dominance (root->user)",
-                    cve="DOMINANCE", prob=1.0, hours=0.0)
-
-    return AG, {"time_scale": time_scale, "active_mitigations": sorted(active_mitigations)}
+        for e in adj[u]:
+            nc = c - math.log(e.p) + (e.t * time_scale) / TAU_H
+            if nc < best.get(e.dst, 1e99) - 1e-12:
+                best[e.dst] = nc
+                prev[e.dst] = (u, e)
+                heapq.heappush(pq, (nc, e.dst))
+    out = {}
+    for gid, targets in goals.items():
+        cands = [(best[t], t) for t in targets if t in best]
+        if not cands:
+            out[gid] = None
+            continue
+        c, t = min(cands)
+        path, cur = [], t
+        while cur in prev and cur not in starts:
+            u, e = prev[cur]
+            path.append(e)
+            cur = u
+        out[gid] = (c, path[::-1])
+    return out, best
 
 
-def enumerate_and_score_paths(data: dict, AG: nx.DiGraph, max_depth: int = 7) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """
-    Enumerate simple attack paths from all scenario entries to each goal (G1, G2, G3),
-    computing MTAO, Likelihood, Impact, and Risk.
-    """
-    goal_impacts = {
-        "G1": 100.0,  # H20:root Customer PII & payment tokens (criticality 5, full root)
-        "G2": 100.0,  # H13:root Domain Controller takeover (criticality 5, full domain root)
-        "G3": 75.0,   # H21:user Finance DB ledger & payroll read (criticality 5, user privilege)
-    }
-
-    entry_nodes = [n for n, attr in AG.nodes(data=True) if attr.get("kind") == "entry"]
-    all_paths = []
-    goal_summaries = []
-
-    T_HORIZON = 168.0  # 7-day operational window (hours)
-
-    for g in data["goals"]:
-        gid = g["id"]
-        target_node = f"{g['host']}:{g['privilege']}"
-        impact = goal_impacts.get(gid, 80.0)
-
-        g_paths = []
-        if target_node in AG:
-            for src in entry_nodes:
-                if not nx.has_path(AG, src, target_node):
-                    continue
-                for path in nx.all_simple_paths(AG, source=src, target=target_node, cutoff=max_depth):
-                    # Prune redundant root->user->root self-loops on the same host
-                    hosts_seq = [n.split(":")[0] for n in path if not n.startswith("ENTRY:")]
-                    # Allow at most 2 consecutive visits to same host (user -> root)
-                    if any(hosts_seq[i] == hosts_seq[i+1] == hosts_seq[i+2] for i in range(len(hosts_seq)-2)):
-                        continue
-
-                    prob_prod = 1.0
-                    mtao = 0.0
-                    steps_desc = []
-                    for i in range(len(path) - 1):
-                        u, v = path[i], path[i + 1]
-                        ed = AG[u][v]
-                        prob_prod *= ed["prob"]
-                        mtao += ed["hours"]
-                        steps_desc.append(f"{u} --[{ed['cve']}]--> {v}")
-
-                    # Likelihood combines step exploit probabilities and temporal feasibility over 7-day window
-                    likelihood = round(prob_prod * math.exp(-mtao / T_HORIZON), 4)
-                    risk = round(likelihood * impact, 2)
-
-                    rec = {
-                        "goal_id": gid,
-                        "goal_desc": g["description"],
-                        "scenario": src.replace("ENTRY:", ""),
-                        "hop_count": len(path) - 1,
-                        "path_nodes": " -> ".join(path),
-                        "path_mechanisms": " | ".join(steps_desc),
-                        "step_prob_product": round(prob_prod, 4),
-                        "mtao_hours": round(mtao, 2),
-                        "likelihood": likelihood,
-                        "impact": impact,
-                        "risk": risk,
-                    }
-                    g_paths.append(rec)
-                    all_paths.append(rec)
-
-        g_paths.sort(key=lambda x: (-x["risk"], x["mtao_hours"]))
-        for rank_idx, rec in enumerate(g_paths, start=1):
-            rec["goal_rank"] = rank_idx
-
-        max_risk = g_paths[0]["risk"] if g_paths else 0.0
-        min_mtao = min((p["mtao_hours"] for p in g_paths), default=float("inf"))
-        goal_summaries.append({
-            "goal_id": gid,
-            "target": target_node,
-            "description": g["description"],
-            "path_count": len(g_paths),
-            "min_mtao_hours": round(min_mtao, 2) if g_paths else None,
-            "impact": impact,
-            "target_risk": max_risk,
-        })
-
-    df_paths = pd.DataFrame(all_paths)
-    if len(df_paths) > 0:
-        df_paths = df_paths.sort_values(by=["risk", "mtao_hours"], ascending=[False, True]).reset_index(drop=True)
-        df_paths["global_rank"] = df_paths.index + 1
-    df_goals = pd.DataFrame(goal_summaries)
-    return df_paths, df_goals
+def goal_nodes(d):
+    gs = {}
+    for g in d["goals"]:
+        gs[g["id"]] = [(g["host"], "root")] if g["privilege"] == "root" else [(g["host"], "user"), (g["host"], "root")]
+    return gs
 
 
-def render_attack_graph(data: dict, AG: nx.DiGraph, df_paths: pd.DataFrame, out_png: str):
-    """Visualize the zone-clustered Attack Graph with the Top-3 highest-risk paths highlighted."""
-    fig, ax = plt.subplots(figsize=(18, 11), dpi=220)
-    ax.set_xlim(0, 100)
-    ax.set_ylim(0, 62)
-    ax.axis("off")
-
-    ax.text(50, 60.2, "ACME Retail Ltd — Multi-Step Privilege-State Attack Graph (Top-3 Highest-Risk Paths Highlighted)",
-            ha="center", va="center", fontsize=13.5, fontweight="bold", color="#102A43")
-    ax.text(50, 58.3, "Nodes: Privilege States (host:user / host:root) | Dashed Boxes: Security Zones | Bold Colored Edges: Top-3 Attack Paths",
-            ha="center", va="center", fontsize=9.2, color="#486581")
-
-    # Zone containers
-    zone_boxes = [
-        ("internet", "ENTRY SCENARIOS", 1.5, 10.0, 12.0, 45.0, "#FFF5F5", "#C53030"),
-        ("dmz", "DMZ (H01–H06)", 15.5, 10.0, 17.5, 45.0, "#FFFAF0", "#DD6B20"),
-        ("corp-lan", "CORP-LAN (H07–H12)", 35.0, 33.0, 19.5, 22.0, "#EBF8FF", "#2B6CB0"),
-        ("dev-lan", "DEV-LAN (H23–H25)", 35.0, 10.0, 19.5, 20.5, "#F0FFF4", "#2F855A"),
-        ("server-lan", "SERVER-LAN (H13–H19)", 56.5, 23.0, 22.0, 32.0, "#EDF2F7", "#2D3748"),
-        ("mgmt", "MGMT (H26–H27)", 56.5, 10.0, 22.0, 10.5, "#FAF5FF", "#6B46C1"),
-        ("db-zone", "DB-ZONE (H20–H22)", 80.5, 10.0, 18.0, 45.0, "#E6FFFA", "#234E52"),
-    ]
-    for zid, lbl, x, y, w, h, fc, ec in zone_boxes:
-        ax.add_patch(mpatches.FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.3",
-                                             facecolor=fc, edgecolor=ec, linestyle="--", lw=1.5))
-        ax.text(x + w/2, y + h - 1.2, lbl, ha="center", va="center", fontsize=8.0, fontweight="bold", color=ec)
-
-    # Fixed coordinates for key nodes in the attack graph
-    pos = {
-        "ENTRY:S1": (7.5, 44.0),
-        "ENTRY:S2": (7.5, 22.0),
-        # DMZ
-        "H01:user": (24.0, 48.0),
-        "H03:root": (24.0, 39.0),
-        "H04:root": (24.0, 30.0),
-        "H05:user": (24.0, 21.0),
-        # CORP-LAN
-        "H10:user": (40.5, 49.0),
-        "H10:root": (49.5, 49.0),
-        "H07:root": (40.5, 42.5),
-        "H08:root": (49.5, 42.5),
-        "H11:user": (40.5, 36.5),
-        "H11:root": (49.5, 36.5),
-        # DEV-LAN
-        "H23:user": (40.5, 25.0),
-        "H24:user": (40.5, 18.5),
-        "H25:user": (40.5, 13.0),
-        "H25:root": (49.5, 13.0),
-        # SERVER-LAN
-        "H13:root": (67.5, 49.5),
-        "H17:user": (62.0, 41.5),
-        "H16:user": (73.0, 41.5),
-        "H15:user": (62.0, 34.0),
-        "H14:root": (73.0, 34.0),
-        "H18:user": (62.0, 27.0),
-        "H18:root": (73.0, 27.0),
-        "H19:user": (67.5, 24.2),
-        # MGMT
-        "H26:user": (62.5, 14.5),
-        "H26:root": (72.5, 14.5),
-        # DB-ZONE
-        "H20:user": (89.5, 47.0),
-        "H20:root": (89.5, 39.0),
-        "H21:user": (89.5, 29.0),
-        "H21:root": (89.5, 21.5),
-        "H22:user": (89.5, 14.0),
-    }
-
-    # Collect top 3 paths
-    top_paths = []
-    if len(df_paths) > 0:
-        for idx in range(min(3, len(df_paths))):
-            nodes = df_paths.iloc[idx]["path_nodes"].split(" -> ")
-            edges = list(zip(nodes[:-1], nodes[1:]))
-            top_paths.append((idx + 1, df_paths.iloc[idx]["goal_id"], df_paths.iloc[idx]["risk"],
-                              df_paths.iloc[idx]["mtao_hours"], edges))
-
-    top_colors = ["#E53E3E", "#D69E2E", "#805AD5"]
-    highlight_edge_map = {}
-    for rank, gid, rsk, mtao, edges in top_paths:
-        for e in edges:
-            if e not in highlight_edge_map:
-                highlight_edge_map[e] = (rank, top_colors[rank - 1])
-
-    # Draw background edges
-    for u, v in AG.edges():
-        if u in pos and v in pos and (u, v) not in highlight_edge_map:
-            x1, y1 = pos[u]
-            x2, y2 = pos[v]
-            ax.annotate("", xy=(x2, y2), xytext=(x1, y1),
-                        arrowprops=dict(arrowstyle="->", color="#CBD5E0", lw=0.7, alpha=0.55, shrinkA=9, shrinkB=9))
-
-    # Draw highlighted top-3 path edges
-    for (u, v), (rank, col) in highlight_edge_map.items():
-        if u in pos and v in pos:
-            x1, y1 = pos[u]
-            x2, y2 = pos[v]
-            mech = AG[u][v]["cve"]
-            ax.annotate("", xy=(x2, y2), xytext=(x1, y1),
-                        arrowprops=dict(arrowstyle="->", color=col, lw=2.6, shrinkA=10, shrinkB=10), zorder=6)
-            mx, my = (x1 + x2) / 2, (y1 + y2) / 2
-            ax.text(mx, my + 0.6, f"#{rank}: {mech}", fontsize=6.4, fontweight="bold", color=col,
-                    ha="center", va="center", bbox=dict(boxstyle="round,pad=0.14", fc="white", ec=col, lw=0.7), zorder=7)
-
-    # Draw nodes
-    goal_nodes = {"H20:root", "H13:root", "H21:user"}
-    for nid, (x, y) in pos.items():
-        if nid.startswith("ENTRY:"):
-            fc, ec = "#FED7D7", "#9B2C2C"
-        elif nid in goal_nodes:
-            fc, ec = "#FEB2B2", "#C53030"
-        elif nid.endswith(":root"):
-            fc, ec = "#FBD38D", "#C05621"
-        else:
-            fc, ec = "#BEE3F8", "#2B6CB0"
-        ax.scatter([x], [y], s=420, facecolor=fc, edgecolor=ec, linewidth=1.8, zorder=8)
-        ax.text(x, y - 2.05, nid, ha="center", va="center", fontsize=6.8, fontweight="bold", color="#1A202C", zorder=9)
-
-    # Legend summary of Top-3 paths
-    legend_lines = []
-    for rank, gid, rsk, mtao, edges in top_paths:
-        p_str = " -> ".join([edges[0][0]] + [e[1] for e in edges])
-        legend_lines.append(f"Rank #{rank} [{gid} | Risk={rsk:.2f} | MTAO={mtao:.1f}h]: {p_str}")
-    ax.text(50, 4.2, "\n".join(legend_lines), ha="center", va="center", fontsize=7.6, fontweight="bold",
-            color="#1A202C", bbox=dict(boxstyle="round,pad=0.45", fc="#FFF5F5", ec="#FEB2B2"))
-
-    plt.tight_layout()
-    plt.savefig(out_png, dpi=220, bbox_inches="tight")
-    plt.close(fig)
+def scenario_start(s):
+    if "entry_host" in s:
+        return [(s["entry_host"], s["initial_privilege"])] if s["initial_privilege"] != "none" else [("INTERNET", "none")]
+    return [("INTERNET", "none")]
 
 
-def run_ag(data: dict, reachability_G: nx.DiGraph, intel_path="data/threat_intel_snapshot.json", out_dir="output"):
-    os.makedirs(out_dir, exist_ok=True)
-    t0 = time.perf_counter()
-    AG, _ = build_attack_graph(data, reachability_G, intel_path=intel_path, active_mitigations=None)
-    df_paths, df_goals = enumerate_and_score_paths(data, AG, max_depth=7)
-    elapsed_ms = (time.perf_counter() - t0) * 1000.0
+def path_metrics(path, impact, time_scale=1.0):
+    like = math.prod(e.p for e in path)
+    mtao = sum(e.t for e in path) * time_scale
+    risk = impact * like * math.exp(-mtao / TAU_H)
+    return like, mtao, risk
 
-    df_paths.to_csv(os.path.join(out_dir, "attack_paths.csv"), index=False)
-    df_goals.to_csv(os.path.join(out_dir, "goal_risk_baseline.csv"), index=False)
-    render_attack_graph(data, AG, df_paths, os.path.join(out_dir, "attack_graph.png"))
 
-    print(f"[AG] Generated Attack Graph ({AG.number_of_nodes()} nodes, {AG.number_of_edges()} edges) and enumerated "
-          f"{len(df_paths)} total attack paths across 3 goals in {elapsed_ms:.2f} ms.")
-    print(df_goals.to_string(index=False))
-    return AG, df_paths, df_goals, elapsed_ms
+def enumerate_paths(edges, starts, goals_nodes, max_len=8, chordless=True, cap=2_000_000):
+    """All host-simple attack paths start -> goal. Scalability solution = chordless (non-redundant) paths: a
+    rational attacker does not detour through a host when an earlier foothold already has a direct edge to the
+    later state. max_len bounds depth. Returns (paths, truncated)."""
+    adj = adjacency(edges)
+    succ = {u: {e.dst for e in es} for u, es in adj.items()}
+    targets, paths, state = set(goals_nodes), [], {"trunc": False}
+
+    def dfs(node, nodes, pe):
+        if len(paths) >= cap:
+            state["trunc"] = True
+            return
+        if node in targets and pe:
+            paths.append(list(pe))
+            return
+        if len(pe) >= max_len:
+            return
+        seen_hosts = {n[0] for n in nodes}
+        for e in adj.get(node, []):
+            if e.dst in nodes or (e.dst[0] in seen_hosts and e.dst[0] != node[0]):
+                continue
+            if chordless and any(e.dst in succ.get(w, ()) for w in nodes[:-1]):
+                continue
+            nodes.append(e.dst); pe.append(e)
+            dfs(e.dst, nodes, pe)
+            pe.pop(); nodes.pop()
+
+    for s0 in starts:
+        dfs(s0, [s0], [])
+    return paths, state["trunc"]
+
+
+def label_path(path):
+    return " -> ".join([node_of(path[0].src)] + [f"[{e.label}] {node_of(e.dst)}" for e in path])
+
+
+def run(d, catalog, reach, removed=None, scale=1.0, max_len=8, enum=True):
+    removed = removed or {"vulns": set(), "trusts": set(), "miscs": set(), "blocked": set()}
+    edges = [e for e in build_edges(d, catalog, reach) if edge_alive(e, d, removed) and reach_alive(e, reach, removed)]
+    goals = goal_nodes(d)
+    crit = {g["id"]: next(h["criticality"] for h in d["network"]["hosts"] if h["id"] == g["host"]) for g in d["goals"]}
+    res = {}
+    for s in d["attacker_scenarios"]:
+        starts = scenario_start(s)
+        sol, _best = solve(edges, starts, goals, scale)
+        for gid, r in sol.items():
+            if r is None:
+                res[(s["id"], gid)] = None
+                continue
+            impact = 10.0 * crit[gid] / 5.0
+            like, mtao, risk = path_metrics(r[1], impact, scale)
+            res[(s["id"], gid)] = dict(risk=risk, likelihood=like, mtao=mtao, impact=impact, path=r[1])
+    paths_info = {}
+    if enum:
+        for s in d["attacker_scenarios"]:
+            starts = scenario_start(s)
+            for gid, nodes in goals.items():
+                t0 = time.time()
+                ps, trunc = enumerate_paths(edges, starts, nodes, max_len=max_len)
+                impact = 10.0 * crit[gid] / 5.0
+                rows = []
+                for pth in ps:
+                    like, mtao, risk = path_metrics(pth, impact, scale)
+                    rows.append((risk, like, mtao, impact, pth))
+                rows.sort(key=lambda r: -r[0])
+                paths_info[(s["id"], gid)] = dict(paths=rows, truncated=trunc, seconds=time.time() - t0)
+    return res, paths_info, edges
+
+
+def empty_removed():
+    return {"vulns": set(), "trusts": set(), "miscs": set(), "blocked": set()}
+
+
+def latent_vulns(d, edges):
+    """CVE instances that never appear on any edge reachable by an attacker scenario (dead / latent)."""
+    goals = goal_nodes(d)
+    reached = set()
+    for s in d["attacker_scenarios"]:
+        _, best = solve(edges, scenario_start(s), goals)
+        reached |= set(best)
+    used = set()
+    adj = adjacency(edges)
+    for u in reached:
+        for e in adj.get(u, []):
+            used.add(e.enablers[0])
+    allv = {("vuln", h["id"], v["cve"]) for h in d["network"]["hosts"] for v in h["vulnerabilities"]}
+    return sorted(allv - used), reached
+
+
+def draw_graph(d, pinfo, top, path_png):
+    """Attack graph = union of all irredundant paths; top-3 paths highlighted (red/orange/blue)."""
+    import graphviz
+    g = graphviz.Digraph("AG", format="png")
+    g.attr(rankdir="LR", fontname="Helvetica", fontsize="10", nodesep="0.2", ranksep="0.8")
+    g.attr("node", fontname="Helvetica", fontsize="10", shape="box", style="rounded,filled", fillcolor="#f4f4f4")
+    goal_set = {node_of(n) for ns in goal_nodes(d).values() for n in ns}
+    chain = lambda p: [node_of(p[0].src)] + [node_of(e.dst) for e in p]
+    base_edges, nodes = {}, set()
+    for info in pinfo.values():
+        for r in info["paths"]:
+            c = chain(r[4])
+            nodes |= set(c)
+            for i, e in enumerate(r[4]):
+                base_edges[(c[i], c[i + 1])] = e.label
+    for n in sorted(nodes):
+        g.node(n, n, fillcolor="#ffd6d6" if n in goal_set else ("#d6e8ff" if n == "INTERNET" else "#f4f4f4"))
+    hi = {}
+    cols = ["#d62728", "#ff7f0e", "#1f77b4"]
+    for k, t in enumerate(top):
+        c = chain(t[4])
+        for i, e in enumerate(t[4]):
+            hi[(c[i], c[i + 1])] = (cols[k], f"#{k+1} {e.label}")
+    for (a_, b_), lab in base_edges.items():
+        if (a_, b_) not in hi:
+            g.edge(a_, b_, color="#bdbdbd", arrowsize="0.5")
+    for (a_, b_), (col, lab) in hi.items():
+        g.edge(a_, b_, color=col, penwidth="2.8", fontcolor=col, fontsize="9", label=lab)
+    g.render(path_png.replace(".png", ""), cleanup=True)
+
+
+def main():
+    import csv
+    ap = argparse.ArgumentParser()
+    ap.add_argument("network", nargs="?", default="data/network.json")
+    ap.add_argument("--catalog", default="data/cve_catalog.json")
+    ap.add_argument("--out", default="output")
+    ap.add_argument("--max-len", type=int, default=8)
+    a = ap.parse_args()
+    os.makedirs(a.out, exist_ok=True)
+    try:
+        d = load_network(a.network)
+    except ModelError as e:
+        print("INPUT REJECTED:\n  " + "\n  ".join(e.errors), file=sys.stderr)
+        sys.exit(2)
+    catalog = load_catalog(a.catalog)
+    reach = build_reachability(d)
+    t0 = time.time()
+    res, pinfo, edges = run(d, catalog, reach, max_len=a.max_len)
+    el = time.time() - t0
+    goals = goal_nodes(d)
+    # unrestricted count (for the scalability argument)
+    unres = {}
+    for L in (6, 8):
+        t1 = time.time(); n = 0
+        for s in d["attacker_scenarios"]:
+            for gid, nodes in goals.items():
+                n += len(enumerate_paths(edges, scenario_start(s), nodes, max_len=L, chordless=False, cap=5_000_000)[0])
+        unres[f"max_len_{L}"] = {"paths": n, "seconds": round(time.time() - t1, 2)}
+    rows, allp = [], []
+    for (sc, gid), info in sorted(pinfo.items()):
+        for rank, (risk, like, mtao, imp, pth) in enumerate(info["paths"], 1):
+            rows.append([sc, gid, rank, round(risk, 4), round(like, 4), round(mtao, 1), imp, len(pth), label_path(pth)])
+            allp.append((risk, like, mtao, imp, pth, f"{sc}/{gid}"))
+    with open(f"{a.out}/attack_paths.csv", "w", newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow(["scenario", "goal", "rank", "risk", "likelihood", "MTAO_h", "impact", "steps", "path"])
+        w.writerows(rows)
+    allp.sort(key=lambda r: -r[0])
+    top, seen = [], set()
+    for r in allp:                       # top three *distinct* paths over all scenarios/goals
+        k = label_path(r[4])
+        if k not in seen:
+            seen.add(k); top.append(r)
+        if len(top) == 3:
+            break
+    lat, reached = latent_vulns(d, edges)
+    draw_graph(d, pinfo, top, f"{a.out}/attack_graph.png")
+    goal_risk = {}
+    for (sc, gid), r in res.items():
+        goal_risk.setdefault(gid, 0.0)
+        goal_risk[gid] = max(goal_risk[gid], r["risk"] if r else 0.0)
+    summary = {
+        "edges": len(edges), "states_reachable": len(reached), "tau_hours": TAU_H,
+        "irredundant_path_counts": {f"{sc}/{g}": {"paths": len(i["paths"]), "seconds": round(i["seconds"], 4),
+                                                  "truncated": i["truncated"]} for (sc, g), i in pinfo.items()},
+        "unrestricted_simple_paths": unres, "total_seconds": round(el, 2),
+        "target_risk_per_goal": {k: round(v, 3) for k, v in goal_risk.items()},
+        "target_risk_overall": round(max(goal_risk.values()), 3),
+        "best_path_per_scenario_goal": {f"{sc}/{g}": (None if r is None else dict(
+            risk=round(r["risk"], 3), likelihood=round(r["likelihood"], 3), mtao_h=round(r["mtao"], 1),
+            path=label_path(r["path"]))) for (sc, g), r in sorted(res.items())},
+        "latent_cves": [f"{x[1]}:{x[2]}" for x in lat],
+        "top3": [dict(rank=i + 1, scope=t[5], risk=round(t[0], 3), path=label_path(t[4])) for i, t in enumerate(top)]}
+    json.dump(summary, open(f"{a.out}/attack_graph_summary.json", "w"), indent=2)
+    print(json.dumps(summary, indent=1))
 
 
 if __name__ == "__main__":
-    from loader import run_loader
-    d, rG, _ = run_loader()
-    run_ag(d, rG)
+    main()

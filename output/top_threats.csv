@@ -1,0 +1,16 @@
+id,element,element_type,stride,violated_property,description,trust_boundary_crossed,basis,linked,severity
+TH049,P:H13 dc01,process,T,Integrity,"CVE-2020-1472 (Netlogon Zerologon) permits modification of code, config or data on the host",multiple->server-lan,vuln,CVE-2020-1472,10
+TH050,P:H13 dc01,process,I,Confidentiality,CVE-2020-1472 (Netlogon Zerologon) discloses data held by the service,multiple->server-lan,vuln,CVE-2020-1472,10
+TH052,P:H13 dc01,process,E,Authorization,CVE-2020-1472 (Netlogon Zerologon) escalates the attacker to root/SYSTEM,multiple->server-lan,vuln,CVE-2020-1472,10
+TH119,D:H13 ad-database/password-hashes,data store,I,Confidentiality,"Contents (ad-database, password-hashes) are readable after compromise of H13",server-lan (host boundary),vuln,CVE-2020-1472;T6,10
+TH120,D:H13 ad-database/password-hashes,data store,T,Integrity,Contents of H13 can be modified or poisoned after compromise,server-lan (host boundary),vuln,CVE-2020-1472;T6,10
+TH121,D:H13 ad-database/password-hashes,data store,D,Availability,Root on H13 allows deletion/encryption of its data,server-lan (host boundary),vuln,CVE-2020-1472;T6,10
+TH079,P:H20 db-customers,process,T,Integrity,"CVE-2012-2122 (MySQL authentication bypass) permits modification of code, config or data on the host",multiple->db-zone,vuln,CVE-2012-2122,8.1
+TH080,P:H20 db-customers,process,I,Confidentiality,CVE-2012-2122 (MySQL authentication bypass) discloses data held by the service,multiple->db-zone,vuln,CVE-2012-2122,8.1
+TH137,D:H20 customer-pii/payment-tokens,data store,I,Confidentiality,"Contents (customer-pii, payment-tokens) are readable after compromise of H20",db-zone (host boundary),vuln,CVE-2012-2122;CVE-2016-5195;T2;T9,8.1
+TH138,D:H20 customer-pii/payment-tokens,data store,T,Integrity,Contents of H20 can be modified or poisoned after compromise,db-zone (host boundary),vuln,CVE-2012-2122;CVE-2016-5195;T2;T9,8.1
+TH139,D:H20 customer-pii/payment-tokens,data store,D,Availability,Root on H20 allows deletion/encryption of its data,db-zone (host boundary),vuln,CVE-2012-2122;CVE-2016-5195;T2;T9,8.1
+TH021,P:H04 vpn-gw,process,T,Integrity,"CVE-2019-11510 (Pulse Connect Secure arbitrary file read) permits modification of code, config or data on the host",internet->dmz,vuln,CVE-2019-11510,8.0
+TH022,P:H04 vpn-gw,process,I,Confidentiality,CVE-2019-11510 (Pulse Connect Secure arbitrary file read) discloses data held by the service,internet->dmz,vuln,CVE-2019-11510,8.0
+TH024,P:H04 vpn-gw,process,E,Authorization,CVE-2019-11510 (Pulse Connect Secure arbitrary file read) escalates the attacker to root/SYSTEM,internet->dmz,vuln,CVE-2019-11510,8.0
+TH051,P:H13 dc01,process,D,Availability,CVE-2020-1472 (Netlogon Zerologon) can crash or exhaust the service,multiple->server-lan,vuln,CVE-2020-1472,8.0

@@ -1,0 +1,28 @@
+// Level-0 DFD drawn BY HAND (governance view of ACME Retail). Rules: no entity-to-entity or entity-to-store flows.
+digraph L0 {
+  rankdir=LR; fontname="Helvetica"; node [fontname="Helvetica", fontsize=11]; edge [fontname="Helvetica", fontsize=9];
+  cust [label="Customer", shape=box, style=filled, fillcolor="#d9d9d9"];
+  part [label="Partner", shape=box, style=filled, fillcolor="#d9d9d9"];
+  emp  [label="Remote employee", shape=box, style=filled, fillcolor="#d9d9d9"];
+  subgraph cluster_dmz { label="TRUST BOUNDARY: DMZ (untrusted)"; style="dashed,filled"; color="#7a4fa3"; fillcolor="#fde8e8";
+    p1 [label="1.0\nServe public\nservices\n(web, mail, DNS, proxy)", shape=ellipse, peripheries=2];
+    p2 [label="2.0\nExchange partner\nfiles (FTP)", shape=ellipse];
+    p3 [label="3.0\nAuthenticate remote\naccess (VPN)", shape=ellipse]; }
+  subgraph cluster_app { label="TRUST BOUNDARY: server-lan + dev-lan (internal)"; style="dashed,filled"; color="#7a4fa3"; fillcolor="#e9f7ec";
+    p4 [label="4.0\nProcess orders\n(app server)", shape=ellipse];
+    p5 [label="5.0\nManage identity &\nfile services (AD, SMB)", shape=ellipse, peripheries=2];
+    p6 [label="6.0\nBuild & deploy\n(GitLab, CI)", shape=ellipse];
+    p7 [label="7.0\nBack up & log", shape=ellipse]; }
+  subgraph cluster_db { label="TRUST BOUNDARY: db-zone"; style="dashed,filled"; color="#7a4fa3"; fillcolor="#fff4dc";
+    d1 [label="D1 Customer DB", shape=cylinder]; d2 [label="D2 Finance DB", shape=cylinder]; d3 [label="D3 HR DB", shape=cylinder]; }
+  subgraph cluster_mgmt { label="TRUST BOUNDARY: mgmt"; style="dashed,filled"; color="#7a4fa3"; fillcolor="#eeeeee";
+    p8 [label="8.0\nAdminister &\nmonitor (jump host)", shape=ellipse]; }
+  subgraph cluster_corp { label="TRUST BOUNDARY: corp-lan"; style="dashed,filled"; color="#7a4fa3"; fillcolor="#e8f0fd";
+    p9 [label="9.0\nOffice work\n(endpoints, admin ws)", shape=ellipse]; }
+  cust -> p1 [label="orders (HTTPS)"]; p1 -> p4 [label="order requests (HTTP)"];
+  p4 -> d1 [label="customer records"]; p4 -> d2 [label="invoices"];
+  part -> p2 [label="partner files (FTP)"]; emp -> p3 [label="VPN session"]; p3 -> p9 [label="remote desktop/files"];
+  p9 -> p5 [label="auth, file access"]; p9 -> p1 [label="intranet via proxy"];
+  p7 -> d1 [label="backup (SSH)"]; p7 -> d2 [label="backup (SSH)"]; p7 -> d3 [label="backup (SSH)"];
+  p6 -> p4 [label="deploy key"]; p8 -> p5 [label="admin (SSH)"]; p8 -> p7 [label="admin (SSH)"]; p5 -> p8 [label="metrics/domain admin"];
+}

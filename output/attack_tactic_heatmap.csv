@@ -1,0 +1,15 @@
+tactic,unique_vulns_mapped,host_instances_affected,techniques
+reconnaissance,0,0,-
+resource-development,0,0,-
+initial-access,8,8,"T1078.001, T1190, T1195.002"
+execution,3,3,T1190
+persistence,1,1,T1574.001
+privilege-escalation,6,8,T1068
+defense-evasion,1,1,T1078
+credential-access,1,1,T1110.001
+discovery,1,1,T1083
+lateral-movement,2,2,T1210
+collection,0,0,-
+command-and-control,0,0,-
+exfiltration,0,0,-
+impact,0,0,-

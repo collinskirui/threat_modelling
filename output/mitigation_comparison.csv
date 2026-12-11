@@ -1,0 +1,6 @@
+strategy,budget_cap_eur,budget_spent_eur,selected_mitigations,G1_risk,G2_risk,G3_risk,total_target_risk,G1_paths,G2_paths,G3_paths,total_surviving_paths
+Baseline (No Mitigations),0.0,0,None,56.75,91.13,0.0,147.88,1780,14982,0,16762
+Greedy (30% Budget),74010.0,23000,"M06, M07, M09",0.0,0.0,0.0,0.0,0,0,0,0
+Exact Optimal (30% Budget),74010.0,67000,"M01, M02, M03, M05, M06, M07, M09",0.0,0.0,0.0,0.0,0,0,0,0
+Greedy (60% Budget),148020.0,23000,"M06, M07, M09",0.0,0.0,0.0,0.0,0,0,0,0
+Exact Optimal (60% Budget),148020.0,67000,"M01, M02, M03, M05, M06, M07, M09",0.0,0.0,0.0,0.0,0,0,0,0
